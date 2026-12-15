@@ -29,6 +29,7 @@ na ne ya ye a e
 _VERB_SUFFIXES = tuple("""
 yor yoruz yorum yorsun yorlar mak mek abilir ebilir abiliriz ebiliriz acak ecek acagim ecegim mis mus dik duk
 tik tuk dim dum tim tum sam sem sak sek alim elim malim melim mali meli iniz yiniz
+miyim misin miyiz misiniz muyum musun muyuz musunuz
 """.split())
 _NON_NOUN_PREFIXES = ("sonunc", "ilkin", "ikinci", "ucuncu", "birinci", "bunun", "bunla", "onun", "onla")
 _NEG_SUFFIXES = {"siz", "suz"}
@@ -56,6 +57,7 @@ ve ile ya da veya var yok tuzlu bir ne neler nasil icin gibi mi mu misin musun m
 tarif tarifi tarifini yemek yemegi yapabilir yapabilirim yapilir yapim yapsam yapayim pisirebilirim pisireyim
 oner onerir onerisi olur fikir verir istiyorum lazim kolay hafif aksam aksama bugun cok az biraz tane adet farkli
 tamam selam yaparim yapacagim yapacagiz ama ancak fakat onerirsin onerirmisin onerebilir
+guzel guzelce lezzetli harika nefis
 bana bize sana onu bunu bunlar bunlardan peki icinde icindeki vardi tekrar soyler hangi kac kadar ayni yesek
 elimdekilerle elimdekiler yerine yapmak icine icin peki miyiz misiniz musunuz muyuz ekle ekleyin ekledim
 """.split())

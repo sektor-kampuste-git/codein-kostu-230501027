@@ -60,6 +60,11 @@ tip ipucu (tüm parametreler + dönüş) **153/153** (AST taramasıyla ölçüld
     hariç tutması), GHSA-xmj3-9gf7-h52w (Windows'ta eski wheel kurulum yolu). Düzeltmeler `83.0.0` / `84.1.0`: büyük sürüm
     → **güncellenmedi, raporlandı**. Proje paket yapmıyor/sdist üretmiyor; risk düşük.
   Yama sürümüyle çözülen bulgu yok; hiçbir paket güncellenmedi.
+  **Kapatıldı (2026-12-15, Ahmet onayı):** torch `2.11.0+cu128` → `2.13.0+cu130` (resmi cu130 Windows wheel; sm_120 listede),
+  setuptools `78.1.0` → `84.2.1` (requirements'ta `setuptools>=84.1.0`). Doğrulama: `torch.cuda.is_available()` True
+  (RTX 5060 Laptop), 327 test, 20 tarif + 10 sorgu bge-m3 vektörleri eskileriyle kosinüs 1,000, v1 test hibrit nDCG@5
+  0,850 / MRR 0,921 (aynı). `pip-audit -r requirements.txt`: 62 paket, **bulgu yok**. Ortamdaki `pip 26.1.2` için
+  PYSEC-2026-3721 (düzeltme 26.2) var; pip proje bağımlılığı değil, raporlandı.
 - Not 2: LLM'e giden içerik kullanıcı sorusu + tarif özetleri. Groq sözleşmesi 4.2: girdi/çıktılar eğitimde ya da ince
   ayarda kullanılamaz; varsayılan saklama yok, inceleme logları en fazla 30 gün (2026-12-08'de kaynaktan okundu, README).
 

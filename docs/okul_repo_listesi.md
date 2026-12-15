@@ -28,7 +28,7 @@ Kural (Ahmet, 2026-12-07): okul reposu yalnızca gerekli kod + README içerir; t
 | yol | neden |
 |---|---|
 | `.env` | gizli bilgiler (DB şifresi, API anahtarları); zaten git dışı |
-| `data/raw/`, `data/processed/` | ham/işlenmiş tarif verisi: boyut ve lisans (ye-mek.net içeriği, akademik kullanım, danışman onayı bekleniyor); README veri kaynağını ve yeniden üretimi anlatıyor |
+| `data/raw/`, `data/processed/` | ham/işlenmiş tarif verisi: boyut ve lisans (ye-mek.net içeriği, akademik kullanım); README veri kaynağını ve yeniden üretimi anlatıyor |
 | `models/` | indirilen embedding modelleri (~6 GB), Hugging Face'ten yeniden indirilir |
 | `tests/` | Ahmet'in kararı: şimdilik hariç |
 | `data/eval/` | değerlendirme setleri (v1–v3, şablon); test/değerlendirme kapsamında, şimdilik hariç |

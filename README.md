@@ -68,7 +68,7 @@ Girdi: `data/raw/datav2.csv` (değiştirilmez). Çıktılar:
 - `data/processed/recipes.jsonl` — her satır bir `Recipe` (şema: `src/recipe_assistant/schema.py`)
 - `reports/cleaning_report.md` — temizleme istatistikleri
 
-Birim testleri (326) yerel geliştirme deposunda tutulmaktadır. Değerlendirme setleri (`data/eval/`) ve ham çalıştırma çıktıları (`reports/llm_runs/`) da yerel depoda kalır; ölçüm sonuçları `reports/` altındaki raporlardadır.
+Birim testleri (327) yerel geliştirme deposunda tutulmaktadır. Değerlendirme setleri (`data/eval/`) ve ham çalıştırma çıktıları (`reports/llm_runs/`) da yerel depoda kalır; ölçüm sonuçları `reports/` altındaki raporlardadır.
 
 ## Veritabanı (PostgreSQL 17 + pgvector)
 
@@ -203,4 +203,3 @@ Tarifler **ye-mek.net** kaynaklıdır ve Hugging Face'teki
 [`mertbozkurt/turkish-recipe`](https://huggingface.co/datasets/mertbozkurt/turkish-recipe) veri seti (MIT) üzerinden alınmıştır.
 Tarif metinlerinin telif hakları özgün sahiplerine aittir; bu proje yalnızca **akademik/araştırma amaçlıdır**,
 her kayıtta kaynak atfı (`source_name`, `source_dataset`, `license_note`) tutulur. Ticari kullanım için ayrıca izin gerekir.
-Akademik kullanım için danışman onayı beklenmektedir.
