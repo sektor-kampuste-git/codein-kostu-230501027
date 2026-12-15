@@ -1,0 +1,16 @@
+# Ortam ve gizli bilgiler
+.venv/
+.env
+.claude/settings.local.json
+
+# Üretilen / büyük veri (kaynak: data/raw -> pipeline; data/dictionary ve data/eval izlenir)
+data/raw/
+data/processed/
+
+# Araç çıktıları
+__pycache__/
+.pytest_cache/
+graphify-out/
+
+# İndirilen embedding modelleri (config.MODELS_DIR)
+models/
