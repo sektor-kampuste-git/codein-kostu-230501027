@@ -17,6 +17,9 @@ from recipe_assistant.retrieval.query_parser import ParsedQuery
 
 # Önceki bir tarife işaret: 'bu tarif', 'bu yemeği', 'bunu', 'onun'...
 RECIPE_REF_RE = re.compile(r"\b(?:bu|şu|o)\s+(?:tarif|yemeğ|yemek)|\b(?:bunu|onu|bunun|onun|bunda|onda)\b")
+# Belirli yemek isteği: 'X yapmak istiyorum', 'X nasıl yapılır', 'X tarifi' (X = yemek adı adayı)
+DISH_REQUEST_RE = re.compile(r"^(?P<dish>.+?)\s+(?:yapmak\s+istiyorum|nasıl\s+yapılır|tarifi)\b")
+HAVE_RE = re.compile(r"\b(?:var|elimde|evde)\b")  # eldeki malzemeleri sayan cümle: malzeme sorusu kalır
 CLARIFY_RECIPE = ("Hangi tarifi kastediyorsunuz? Konuşmada henüz bir tarif geçmedi; tarifin adını yazarsanız "
                   "veriden bakabilirim.")
 
@@ -55,16 +58,30 @@ class RecipeAssistant:
             ans = self.answerer.answer(message, hits, a.intent, a.dish_name)
             state.active_recipe_id = a.target_recipe_id
             return Turn(ans, hits, a.intent, a.source)
+        dish_request = a.intent == "ingredients" and self._is_dish_request(message)
+        if dish_request:
+            a.intent = "recipe"  # 'Fırında patatesli tavuk yapmak istiyorum': aktif tarif başlığı en iyi eşleşen olur
         hits = self.retriever.search(a.query, self.k)
         shown = hits[: a.query.count] if a.query.count else hits  # '3 çorba' -> yanıtta en fazla 3 tarif
         if not hits and self._is_vague(a):
             a.intent = "vague"  # 'Akşama farklı bir şeyler…': 'bulunamadı' yerine ne istediği sorulur
-        if a.intent == "recipe":
+        if dish_request:
+            shown = self._best_title_first(a.query, shown, state)
+        elif a.intent == "recipe":
             shown = self._title_first(a.query, shown)
         ans = self.answerer.answer(message, shown, a.intent, a.dish_name)
         state.last_recipe_ids, state.last_titles = ans.recipe_ids, ans.titles
         state.active_recipe_id = ans.recipe_ids[0] if ans.recipe_ids else None
         return Turn(ans, hits, a.intent, a.source)
+
+    def _is_dish_request(self, message: str) -> bool:
+        """Malzeme sayılan cümle aslında belirli yemek isteği mi: 'X yapmak istiyorum / nasıl yapılır / tarifi'
+        kalıbı, eldeki malzeme bildirimi ('var', 'elimde') yok ve X bir başlıkta güçlü eşleşiyor (`has_dish`)."""
+        text = tr_lower(message).strip()
+        m = DISH_REQUEST_RE.search(text)
+        if self.titles is None or not m or HAVE_RE.search(text):
+            return False
+        return self.titles.has_dish(m.group("dish").strip(" ,.!?"))
 
     def _is_vague(self, a) -> bool:  # noqa: ANN001 — TurnAnalysis
         """Boş sonuçlu tur belirsiz mi: yemek adı, malzeme, kategori yok ve veride hiç geçmeyen (yemek adı olabilecek)
@@ -82,6 +99,14 @@ class RecipeAssistant:
         ids = {h.recipe_id for h in hits}
         best = next((t.recipe_id for t in self.titles.search(query, 10) if t.recipe_id in ids), None)
         return sorted(hits, key=lambda h: h.recipe_id != best) if best else hits
+
+    def _best_title_first(self, query: ParsedQuery, hits: list[Hit], state: ConversationState) -> list[Hit]:
+        """Belirli yemek isteğinde başlığı en iyi eşleşen tarif, malzeme aramasının sonuçlarında olmasa da başa gelir."""
+        best = self.titles.search(query, 1) if self.titles is not None else []
+        if not best:
+            return hits
+        rid = best[0].recipe_id
+        return [Hit(rid, 1.0, self._missing(rid, state))] + [h for h in hits if h.recipe_id != rid]
 
     def _missing(self, recipe_id: str, state: ConversationState) -> list[str] | None:
         """Kullanıcının malzemeleri biliniyorsa aktif tarifin eksikleri (kapsama dizininden), yoksa None."""

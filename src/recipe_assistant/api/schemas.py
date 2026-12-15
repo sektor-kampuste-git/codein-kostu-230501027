@@ -6,6 +6,8 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 MAX_MESSAGE = 500
+RECIPE_ID_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"  # veri hattının ürettiği kimlik biçimi (slug + özet)
+MAX_RECIPE_ID = 120
 
 
 class ChatRequest(BaseModel):
@@ -48,3 +50,36 @@ class HealthResponse(BaseModel):
     db: bool
     llm_provider: str | None
     llm_model: str | None
+
+
+class IngredientOut(BaseModel):
+    """Kaynaktaki malzeme satırı: grup başlığı, ham metin, miktar/birim/ad/not ve eşlendiği kanonik adlar."""
+
+    group: str | None
+    raw: str
+    quantity: str | None
+    unit: str | None
+    name: str | None
+    note: str | None
+    optional: bool
+    canonicals: list[str]
+
+
+class CookingDetailOut(BaseModel):
+    """Yapılışta geçen derece ya da süre ifadesi ve geçtiği adım (1'den başlar)."""
+
+    text: str
+    kind: Literal["sicaklik", "sure"]
+    step: int
+
+
+class RecipeDetailOut(BaseModel):
+    """'Nasıl yapılır' ayrıntısı: içerik doğrudan veritabanından (LLM yok). Porsiyon/süre kaynakta yoksa None."""
+
+    id: str
+    title: str
+    ingredients: list[IngredientOut]
+    steps: list[str]
+    cooking_details: list[CookingDetailOut]
+    servings: int | None
+    total_min: int | None

@@ -47,7 +47,7 @@ def build() -> FastAPI:
         except (RuntimeError, NotImplementedError) as e:
             log.warning("LLM kullanılamıyor, LLM'siz çalışılıyor: %s", e)
     service = ChatService(assistant(LLMAnalyzer(llm, parser), llm) if llm else None,
-                          assistant(RuleAnalyzer(parser), None))
+                          assistant(RuleAnalyzer(parser), None), details=repo)
 
     def health() -> HealthResponse:
         try:

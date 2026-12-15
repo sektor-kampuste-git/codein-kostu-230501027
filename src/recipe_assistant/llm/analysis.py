@@ -21,6 +21,9 @@ log = logging.getLogger(__name__)
 Intent = Literal["ingredients", "recipe", "category", "followup", "vague", "other"]
 _ORDINALS = {"ilk": 0, "birinci": 0, "ikinci": 1, "ucuncu": 2, "dorduncu": 3, "sonunc": -1}
 _REFERENCES = {"onu", "bunu", "onda", "bunda", "onun", "bunun", "ona", "buna", "icindeki", "icinde", "bunlardan", "bunlarin"}
+# Yapılış ayrıntısı soran sözcük kökleri (katlanmış): aktif tarif varken 'Kaç derecede pişirmeliyim?' takiptir
+_DETAIL_CUES = ("derece", "dakika", "kisilik", "porsiyon", "sure", "kizar", "pisirme")
+_DETAIL_FILLERS = ("uzer", "ust", "yapma", "gerek")  # 'Üzerinin kızarması için ne yapmam gerekiyor?'
 
 
 class LLMAnalysis(BaseModel):
@@ -97,14 +100,20 @@ def followup_target(message: str, state: ConversationState, ref_index: int | Non
 
 
 def _is_rule_followup(message: str, turn: ParsedQuery, state: ConversationState) -> bool:
-    """Kural tabanlı takip tespiti: önceki yanıt varken atıf/sıra sözcüğü geçiyor ve yeni malzeme listesi yok
+    """Kural tabanlı takip tespiti: önceki yanıt varken atıf/sıra sözcüğü ya da yemek adı olmadan yapılış ayrıntısı
+    (derece, süre, kişi sayısı) soruluyor ve yeni malzeme listesi yok
     ('Onu fırında yapabilir miyim?' kategori sözcüğü taşısa da takiptir)."""
     if not (state.last_recipe_ids or state.active_recipe_id) or len(turn.ingredients) >= 2:
         return False
     words = [fold(t) for t in message.replace("?", " ").replace(",", " ").split()]
     this_recipe = any(w in ("bu", "su", "o") and n.startswith(("tarif", "yemeg", "yemek"))
                       for w, n in zip(words, words[1:]))  # 'bu tarif kaç kişilik', 'bu yemeği'
-    return this_recipe or bool(set(words) & _REFERENCES) or any(t.startswith(tuple(_ORDINALS)) for t in words)
+    if this_recipe or set(words) & _REFERENCES or any(t.startswith(tuple(_ORDINALS)) for t in words):
+        return True
+    # atıfsız ayrıntı sorusu: malzeme/kategori yok ve serbest sözcüklerin hepsi ayrıntı/dolgu kökü (yemek adı yok)
+    free = [fold(w) for w in turn.free_words]
+    return (not turn.ingredients and not turn.categories and any(w.startswith(_DETAIL_CUES) for w in words)
+            and all(w.startswith(_DETAIL_CUES + _DETAIL_FILLERS) for w in free))
 
 
 def _rule_intent(q: ParsedQuery) -> str:

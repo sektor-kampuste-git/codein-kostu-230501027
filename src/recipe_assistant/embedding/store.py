@@ -92,3 +92,18 @@ def index_embeddings(conn: psycopg.Connection, embedder: Embedder,
         ensure_index(conn, embedder.model_id, rep, embedder.dim)
         conn.commit()
     return stats
+
+
+def main() -> None:
+    """Komut satırı: yapılandırılmış modelle (config.embedding_model) tüm temsilleri yükler. Tekrar çalıştırmak
+    yalnızca değişen tarifleri kodlar. İlk çalıştırmada model `models/` klasörüne indirilir."""
+    from recipe_assistant import config
+    from recipe_assistant.db import connect
+    from recipe_assistant.embedding import SentenceTransformerEmbedder
+
+    with connect() as conn:
+        print(index_embeddings(conn, SentenceTransformerEmbedder(config.embedding_model())))
+
+
+if __name__ == "__main__":
+    main()

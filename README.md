@@ -2,7 +2,6 @@
 RAG mimarisi kullanılarak geliştirilen yapay zekâ destekli yemek tarifi asistanı. Kullanıcıların mevcut malzemelerine göre uygun tarifler sunar ve yemek tarifleri hakkında soruları yanıtlar.
 
 **Türkçe Yemek Tarifi Asistanı (RAG)**
-
 Kullanıcının elindeki malzemelere, istediği yemek türüne ya da sorduğu yemeğe göre **yalnızca veri setindeki
 tariflerden** öneri yapan, eksik malzemeleri söyleyen ve her öneride kaynak tarifi gösteren Türkçe bir tarif asistanı
 (retrieval-augmented generation). Veride olmayan bir yemek sorulduğunda tarif uydurmaz, "veride bulunamadı" der.
@@ -35,7 +34,7 @@ Bileşenler protokollerle ayrılır ve dışarıdan verilir (bağımlılık enje
 
 ## Kurulum
 
-Gereksinimler: Python 3.14, Docker Desktop, (isteğe bağlı) NVIDIA GPU. torch CUDA kurulumu `requirements.txt`'deki notta.
+Gereksinimler: Python 3.14, Docker Desktop, (isteğe bağlı) NVIDIA GPU.
 
 ```powershell
 python -m venv .venv
@@ -43,6 +42,17 @@ python -m venv .venv
 Copy-Item .env.example .env   # sonra .env içinde şifre ve (LLM için) GROQ_API_KEY doldurun
 docker compose up -d
 ```
+
+- `pip install -r requirements.txt` torch'un **CPU** sürümünü kurar (`2.13.0+cpu`); her şey çalışır, embedding daha
+  yavaştır. NVIDIA GPU için ardından:
+  `.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.13.0`
+- İlk tam kurulumda sırayla (komutlar aşağıdaki bölümlerde):
+  1. Ham veri: `.venv\Scripts\hf.exe download mertbozkurt/turkish-recipe datav2.csv --repo-type dataset --local-dir data/raw`
+  2. Veri hattı: `python -m recipe_assistant.ingest.pipeline` → `data/processed/recipes.jsonl`
+  3. Veritabanı: `python -m recipe_assistant.db.load_recipes` (göçler + tarifler + malzeme sözlüğü)
+  4. Embedding'ler: `python -m recipe_assistant.embedding.store` (bge-m3 ilk çalıştırmada `models/` klasörüne indirilir,
+     diskte yaklaşık 4,3 GB; tekrar çalıştırmak yalnızca değişen tarifleri kodlar)
+  5. Web demosu ya da CLI.
 
 ### Ortam değişkenleri (`.env`, yalnızca `src/recipe_assistant/config.py` okur)
 
@@ -68,7 +78,7 @@ Girdi: `data/raw/datav2.csv` (değiştirilmez). Çıktılar:
 - `data/processed/recipes.jsonl` — her satır bir `Recipe` (şema: `src/recipe_assistant/schema.py`)
 - `reports/cleaning_report.md` — temizleme istatistikleri
 
-Birim testleri (327) yerel geliştirme deposunda tutulmaktadır. Değerlendirme setleri (`data/eval/`) ve ham çalıştırma çıktıları (`reports/llm_runs/`) da yerel depoda kalır; ölçüm sonuçları `reports/` altındaki raporlardadır.
+Birim testleri (359) yerel geliştirme deposunda tutulmaktadır. Değerlendirme setleri (`data/eval/`) ve ham çalıştırma çıktıları (`reports/llm_runs/`) da yerel depoda kalır; ölçüm sonuçları `reports/` altındaki raporlardadır.
 
 ## Veritabanı (PostgreSQL 17 + pgvector)
 
@@ -129,7 +139,9 @@ $env:PYTHONPATH = "src"
 
 Tarayıcıda `http://127.0.0.1:8000`. LLM'siz çalıştırmak için önce `$env:API_NO_LLM = "1"`. Uç noktalar:
 `GET /api/health` (veritabanı, LLM sağlayıcısı/modeli; anahtar dönmez), `POST /api/chat` (`{session_id, message}` →
-`{answer, recipes:[{id, title, matched, missing}], notes, kind, mode}`), `POST /api/session/reset`.
+`{answer, recipes:[{id, title, matched, missing}], notes, kind, mode}`), `POST /api/session/reset`,
+`GET /api/recipes/{id}` ("Nasıl yapılır": malzeme satırları, adımlar, derece/süre; içerik doğrudan veritabanından,
+kimlik biçimi doğrulanır → 422, bulunamazsa 404).
 
 - Sunucu yalnızca 127.0.0.1'e bağlanır; CORS yok; mesaj 1–500 karakter (Pydantic); beklenmeyen hatada genel mesaj döner.
   Arayüz metni yalnızca `textContent` ile basar.
@@ -158,7 +170,7 @@ Ayrıntılar raporlarda; sayılar raporlardan alınmıştır.
 |---|---|---|
 | Embedding kıyası (v1 test, yalnız embedding) | bge-m3 MRR@10 0,884; e5-large 0,764; e5-base 0,693 | `reports/embedding_eval.md` |
 | Hibrit arama, v1 test (LLM'siz) | nDCG@5 0,850, MRR 0,921 | **iyimser**: ayrıştırıcı v1 soruları görülerek geliştirildi |
-| Hibrit arama, v2 (60 soru, tek ölçüm, LLM'siz) | nDCG@5 0,494, MRR 0,541, yanlış ret %23,4 | daha gerçekçi; `reports/retrieval_eval.md` |
+| Hibrit arama, v2 (60 soru, tek ölçüm, LLM'siz) | nDCG@5 0,494, MRR 0,541, yanlış ret %23,4 | daha gerçekçi; geliştirme deposundaki `reports/retrieval_eval.md`'nin eski sürümü (rapor sonradan v2 bölümü olmadan yeniden üretildi); `docs/proje_raporu.md` |
 | v3 test (32 soru, tek ölçüm) LLM'li / LLM'siz | nDCG@5 0,749 / 0,630; hariç tutma ihlali %0 / %47,5 | 26 LLM yanıtında uydurma atıf 0; `reports/llm_eval.md` |
 | Faz 3b düzeltmeleri, v3 ayar alt kümesi (10 soru, LLM'li) | nDCG@5 0,701 → 0,783; ret politikası %80 → %100 | küçük örneklem; v3 test bölümü artık kirli |
 

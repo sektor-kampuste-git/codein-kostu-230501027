@@ -3,52 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Tarif Asistanı</title>
 <style>
-  :root { --bg:#f7f5f2; --fg:#1f1d1a; --muted:#6b645c; --card:#fff; --line:#e3ded7; --accent:#9a3412; --note:#fff7ed; }
+  /* Tasarım: kareli defter. Ev tariflerinin yazıldığı okul defteri: soğuk beyaz kâğıt, açık kare çizgileri,
+     soldaki kırmızı kenar çizgisi (sayfanın tek iddialı ögesi), tükenmez mavisi mürekkep. Elinde var = zeytin yeşili,
+     eksik = pul biber kırmızısı (kesikli). Dış istek yok: başlıklar Windows'taki Sitka (yoksa Charter/Georgia),
+     metin sistem sans. */
+  :root {
+    --paper: #fbfcfd; --grid: #e4eaf1; --margin: #d9534a; --card: #ffffff; --line: #cfd7e2; --edge: #7c8798;
+    --ink: #1f3b7a; --ink-hover: #182f62; --text: #24272d; --text-2: #4f5663;
+    --have: #3f5f1f; --have-bg: #eaf0dd; --miss: #a3261c; --miss-bg: #fce8e5;
+    --note: #2d3f6e; --note-bg: #eef2f9;
+    --serif: "Sitka Heading", "Sitka Text", Charter, "Iowan Old Style", "Bitstream Charter", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+    --sq: 24px; /* kare boyu: dikey ritim da buna oturur */
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
-  main { max-width:760px; margin:0 auto; padding:16px; display:flex; flex-direction:column; min-height:100vh; }
-  header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--line); }
-  h1 { font-size:1.25rem; margin:0; }
-  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
-  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-  button:disabled { opacity:.6; cursor:wait; }
-  #log { flex:1; padding:12px 0; display:flex; flex-direction:column; gap:12px; }
-  .msg { padding:10px 12px; border-radius:10px; max-width:92%; white-space:pre-wrap; }
-  .user { align-self:flex-end; background:#e7e2db; }
-  .bot { align-self:flex-start; background:var(--card); border:1px solid var(--line); }
-  .badge { display:inline-block; font-size:.75rem; padding:1px 8px; border-radius:999px; background:#fde68a; margin-bottom:6px; }
-  .cards { display:grid; gap:8px; margin-top:8px; }
-  .card { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fcfbf9; }
-  .card h3 { margin:0 0 4px; font-size:1rem; }
-  .card .id { color:var(--muted); font-size:.8rem; }
-  .note { margin-top:8px; padding:6px 10px; background:var(--note); border-left:3px solid var(--accent); font-size:.9rem; }
-  form { display:flex; gap:8px; padding-top:8px; border-top:1px solid var(--line); }
-  form label { position:absolute; left:-9999px; }
-  textarea { flex:1; font:inherit; padding:8px; border-radius:8px; border:1px solid var(--line); resize:vertical; min-height:44px; }
-  .hint { color:var(--muted); font-size:.85rem; }
+  html, body { height: 100%; }
+  body { margin: 0; color: var(--text); font: 16px/1.5 var(--sans);
+         background-color: var(--paper);
+         background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+                           linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+         background-size: var(--sq) var(--sq); }
+  .wrap { position: relative; max-width: 760px; margin: 0 auto; padding: 0 var(--s4) 0 var(--s7);
+          min-height: 100%; display: flex; flex-direction: column; }
+  .wrap::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--s5); width: 2px;
+                  background: var(--margin); opacity: .75; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4);
+           padding: var(--s6) 0 var(--s3); border-bottom: 2px solid var(--ink); }
+  h1 { font: 600 1.95rem/1 var(--serif); margin: 0; color: var(--ink); }
+  .tag { display: block; color: var(--text-2); font-size: .8125rem; margin-top: var(--s2); }
+  .btn { font: 500 .9375rem var(--sans); min-height: 44px; padding: 0 var(--s4); border-radius: 6px;
+         border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+  .btn:hover { background: var(--note-bg); }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.primary:hover { background: var(--ink-hover); }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  main { flex: 1; padding: var(--s5) 0; }
+  #log { display: flex; flex-direction: column; gap: var(--s6); }
+
+  /* Boş durum */
+  .empty h2 { font: 600 1.5625rem/1.2 var(--serif); margin: var(--s5) 0 var(--s2); color: var(--ink); }
+  .empty p { color: var(--text-2); margin: 0 0 var(--s5); max-width: 56ch; }
+  .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  .example { text-align: left; font: 400 .9375rem/1.4 var(--sans); padding: var(--s3) var(--s4); min-height: 48px;
+             background: var(--card); border: 1px solid var(--edge); border-radius: 6px; color: var(--text); cursor: pointer; }
+  .example:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* Mesajlar */
+  .user { align-self: flex-end; max-width: 85%; background: var(--card); border: 1px solid var(--line);
+          border-radius: 6px; padding: var(--s2) var(--s4); white-space: pre-wrap; color: var(--ink); }
+  .badge { display: inline-block; margin-bottom: var(--s2); border: 1px solid var(--text-2); border-radius: 999px;
+           padding: 0 var(--s2); font-size: .75rem; color: var(--text-2); background: var(--card); }
+  .answer { white-space: pre-wrap; font-size: 1.0625rem; max-width: 68ch; }
+
+  .cards { display: grid; gap: var(--s4); margin-top: var(--s4); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: var(--s4) var(--s5); }
+  .card h3 { font: 600 1.25rem/1.25 var(--serif); margin: 0 0 var(--s2); color: var(--ink); }
+  .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); margin-top: var(--s2); }
+  .row .label { font-size: .8125rem; color: var(--text-2); min-width: 5.5em; }
+  .chip { font-size: .875rem; padding: 1px var(--s2); border-radius: 4px; }
+  .chip.have { background: var(--have-bg); color: var(--have); }
+  .chip.miss { background: var(--miss-bg); color: var(--miss); border: 1px dashed currentColor; }
+  .chip.none { color: var(--text-2); }
+  .src { margin-top: var(--s3); font-size: .75rem; color: var(--text-2); }
+
+  /* Nasıl yapılır */
+  details { margin-top: var(--s3); border-top: 1px solid var(--line); }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: var(--s2);
+            font-weight: 600; color: var(--ink); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; width: 0; height: 0; border: 5px solid transparent; border-left: 7px solid var(--ink);
+                    transition: transform .15s ease; transform-origin: 3px 50%; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  .how h4 { font: 600 1rem/1.3 var(--serif); margin: var(--s4) 0 var(--s2); color: var(--text); }
+  .how h4:first-child { margin-top: var(--s1); }
+  .how h5 { font-size: .8125rem; font-weight: 600; color: var(--text-2); margin: var(--s3) 0 var(--s1); }
+  .ings { list-style: none; margin: 0; padding: 0; }
+  .ings li { padding: 3px 0 3px var(--s3); border-left: 3px solid transparent; }
+  .ings li.have { border-left-color: var(--have); }
+  .ings li.miss { border-left: 3px dashed var(--miss); }
+  .ings .tagline { margin-left: var(--s2); font-size: .75rem; padding: 0 6px; border-radius: 4px; }
+  .ings li.have .tagline { background: var(--have-bg); color: var(--have); }
+  .ings li.miss .tagline { background: var(--miss-bg); color: var(--miss); }
+  .ings .opt { color: var(--text-2); font-size: .8125rem; }
+  .steps { margin: 0; padding-left: 1.6em; }
+  .steps li { margin-bottom: var(--s2); max-width: 68ch; }
+  .steps li::marker { color: var(--ink); font-weight: 600; }
+  .cook { margin-top: var(--s4); padding: var(--s3) var(--s4); background: var(--note-bg); border-radius: 6px; color: var(--note); }
+  .cook h4 { margin: 0 0 var(--s2); color: var(--note); }
+  .cook ul { margin: 0; padding-left: 1.1em; }
+  .cook p { margin: var(--s2) 0 0; font-size: .875rem; }
+  .status-line { color: var(--text-2); padding: var(--s2) 0; }
+
+  .note { margin-top: var(--s3); padding: var(--s2) var(--s3); background: var(--note-bg); color: var(--note);
+          border-left: 3px solid var(--ink); border-radius: 0 6px 6px 0; font-size: .9375rem; max-width: 68ch; }
+  .error { color: var(--miss); background: var(--miss-bg); border-left-color: var(--miss); }
+
+  /* Yükleniyor */
+  .loading { display: flex; align-items: center; gap: var(--s2); color: var(--text-2); }
+  .dots span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ink);
+               margin-right: 3px; animation: pulse 1.2s infinite ease-in-out; }
+  .dots span:nth-child(2) { animation-delay: .15s; } .dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes pulse { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .dots span { animation: none; opacity: .7; }
+    summary::before { transition: none; }
+  }
+
+  /* Yazma alanı */
+  .composer { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line);
+              padding: var(--s3) 0 var(--s4); }
+  form { display: flex; gap: var(--s2); align-items: flex-end; }
+  .field { flex: 1; display: flex; flex-direction: column; gap: var(--s1); }
+  .field label { font-size: .8125rem; color: var(--text-2); }
+  textarea { font: 1rem/1.45 var(--sans); color: var(--text); background: var(--card); border: 1.5px solid var(--text-2);
+             border-radius: 6px; padding: var(--s3); min-height: 52px; max-height: 160px; resize: vertical; }
+  textarea:focus-visible { outline-offset: 0; border-color: var(--ink); }
+  .hint { font-size: .75rem; color: var(--text-2); margin-top: var(--s2); }
+
+  @media (max-width: 560px) {
+    .wrap { padding-left: var(--s5); padding-right: var(--s3); }
+    .wrap::before { left: var(--s2); }
+    header { align-items: center; padding-top: var(--s4); }
+    h1 { font-size: 1.5rem; } .tag { display: none; }
+    .empty h2 { font-size: 1.375rem; margin-top: var(--s3); }
+    .user { max-width: 92%; }
+    .examples { grid-template-columns: 1fr; }
+    .card { padding: var(--s3) var(--s4); }
+    .field label, .hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    textarea { min-height: 48px; }
+  }
 </style>
 </head>
 <body>
-<main>
+<div class="wrap">
   <header>
-    <h1>Tarif Asistanı</h1>
-    <button type="button" id="reset">Yeni sohbet</button>
+    <div>
+      <h1>Tarif Asistanı</h1>
+      <span class="tag">Yanıtlar yalnızca veri setindeki tariflere dayanır.</span>
+    </div>
+    <button type="button" class="btn" id="reset">Yeni sohbet</button>
   </header>
-  <p class="hint">Elindeki malzemeleri, istediğin yemeği ya da yemek türünü yaz. Yanıtlar yalnızca veri setindeki tariflere dayanır.</p>
-  <section id="log" aria-live="polite" aria-label="Sohbet"></section>
-  <form id="form">
-    <label for="msg">Mesajın</label>
-    <textarea id="msg" maxlength="500" required placeholder="Örn. Evde patates, yumurta ve soğan var"></textarea>
-    <button class="primary" type="submit" id="send">Gönder</button>
-  </form>
-</main>
+
+  <main>
+    <section id="log" aria-live="polite" aria-label="Sohbet"></section>
+  </main>
+
+  <div class="composer">
+    <form id="form">
+      <div class="field">
+        <label for="msg">Mesajın</label>
+        <textarea id="msg" maxlength="500" required rows="2"
+                  placeholder="Örn. Evde patates, yumurta ve soğan var"></textarea>
+      </div>
+      <button class="btn primary" type="submit" id="send">Gönder</button>
+    </form>
+    <div class="hint">Enter gönderir, Shift+Enter yeni satır. En fazla 500 karakter.</div>
+  </div>
+</div>
+
 <script>
-// Güvenlik: kullanıcı ve model metni yalnızca textContent ile basılır (HTML olarak yorumlanmaz).
+// Güvenlik: kullanıcı, model ve veritabanı metni yalnızca textContent ile basılır (HTML olarak yorumlanmaz).
 const log = document.getElementById("log"), form = document.getElementById("form"),
       input = document.getElementById("msg"), send = document.getElementById("send");
 let sessionId = null;
+
+const EXAMPLES = [
+  "Evde patates, yumurta ve soğan var, akşama ne yapabilirim?",
+  "Mercimek çorbası nasıl yapılır?",
+  "Kıymam var ama soğan sevmiyorum, ne önerirsin?",
+  "Misafirler için 3 tatlı önerir misin?",
+];
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -57,30 +188,127 @@ function el(tag, cls, text) {
   return e;
 }
 
-function addUser(text) { log.appendChild(el("div", "msg user", text)); }
+function showEmpty() {
+  const box = el("div", "empty");
+  box.appendChild(el("h2", "", "Bugün mutfakta ne var?"));
+  box.appendChild(el("p", "", "Elindeki malzemeleri, merak ettiğin bir yemeği ya da istediğin yemek türünü yaz. " +
+                              "Eksik malzemeleri ve tarifin kaynağını gösteririm; veride olmayanı uydurmam."));
+  const list = el("div", "examples");
+  for (const text of EXAMPLES) {
+    const b = el("button", "example", text);
+    b.type = "button";
+    b.addEventListener("click", () => { input.value = text; input.focus(); });
+    list.appendChild(b);
+  }
+  box.appendChild(list);
+  log.replaceChildren(box);
+}
+
+function clearEmpty() { const e = log.querySelector(".empty"); if (e) e.remove(); }
+
+function addUser(text) { clearEmpty(); log.appendChild(el("div", "user", text)); }
+
+function chips(row, items, cls) {
+  if (!items.length) { row.appendChild(el("span", "chip none", "yok")); return; }
+  for (const i of items) row.appendChild(el("span", "chip " + cls, i));
+}
+
+// "Nasıl yapılır": ilk açılışta /api/recipes/{id} yüklenir; elinde var/eksik kartın kanonik adlarıyla işaretlenir.
+function renderHow(box, d, card) {
+  const have = new Set(card.matched || []), miss = new Set(card.missing || []);
+  box.replaceChildren();
+  box.appendChild(el("h4", "", "Malzemeler"));
+  let group = null, ul = null;
+  for (const i of d.ingredients) {
+    if (!ul || i.group !== group) {
+      group = i.group;
+      if (group) box.appendChild(el("h5", "", group));
+      ul = el("ul", "ings"); box.appendChild(ul);
+    }
+    const li = el("li", "", i.raw);
+    if (i.optional) li.appendChild(el("span", "opt", " (isteğe bağlı)"));
+    const state = i.canonicals.some(c => miss.has(c)) ? "miss" : i.canonicals.some(c => have.has(c)) ? "have" : "";
+    if (state) { li.className = state; li.appendChild(el("span", "tagline", state === "have" ? "elinde var" : "eksik")); }
+    ul.appendChild(li);
+  }
+  box.appendChild(el("h4", "", "Yapılışı"));
+  const ol = el("ol", "steps");
+  for (const s of d.steps) ol.appendChild(el("li", "", s));
+  box.appendChild(ol);
+  const cook = el("div", "cook");
+  cook.appendChild(el("h4", "", "Pişirme bilgileri"));
+  if (d.cooking_details.length) {
+    const list = el("ul");
+    for (const c of d.cooking_details) list.appendChild(el("li", "", `${c.text} (${c.step}. adım)`));
+    cook.appendChild(list);
+  } else {
+    cook.appendChild(el("p", "", "Yapılışta derece ya da süre geçmiyor."));
+  }
+  if (d.servings == null || d.total_min == null) cook.appendChild(el("p", "", "Porsiyon ve toplam süre bilgisi kaynakta yok."));
+  box.appendChild(cook);
+}
+
+function howSection(card) {
+  const det = el("details");
+  det.appendChild(el("summary", "", "Nasıl yapılır"));
+  const box = el("div", "how");
+  det.appendChild(box);
+  let loaded = false;
+  det.addEventListener("toggle", async () => {
+    if (!det.open || loaded) return;
+    loaded = true;
+    box.replaceChildren(el("div", "status-line", "Tarif yükleniyor…"));
+    try {
+      const res = await fetch("/api/recipes/" + encodeURIComponent(card.id));
+      if (!res.ok) throw new Error(String(res.status));
+      renderHow(box, await res.json(), card);
+    } catch (e) {
+      loaded = false;
+      box.replaceChildren(el("div", "note error", "Tarif yüklenemedi. Bölümü kapatıp yeniden açarak tekrar deneyebilirsin."));
+    }
+  });
+  return det;
+}
 
 function addBot(r) {
-  const box = el("div", "msg bot");
-  if (r.mode === "kural") box.appendChild(el("div", "badge", "LLM'siz mod"));
-  box.appendChild(el("div", "", r.answer));
+  const box = el("article", "bot");
+  box.setAttribute("aria-label", "Asistanın yanıtı");
+  if (r.mode === "kural") box.appendChild(el("span", "badge", "LLM'siz mod"));
+  box.appendChild(el("div", "answer", r.answer));
   if (r.recipes && r.recipes.length) {
     const cards = el("div", "cards");
     for (const c of r.recipes) {
-      const card = el("article", "card");
+      const card = el("section", "card");
       card.appendChild(el("h3", "", c.title));
-      if (c.matched && c.matched.length) card.appendChild(el("div", "", "Eşleşen: " + c.matched.join(", ")));
-      if (c.missing) card.appendChild(el("div", "", "Eksik: " + (c.missing.length ? c.missing.join(", ") : "yok")));
-      card.appendChild(el("div", "id", "Kaynak: " + c.id));
+      if (c.matched && c.matched.length) {
+        const row = el("div", "row"); row.appendChild(el("span", "label", "Elinde var"));
+        chips(row, c.matched, "have"); card.appendChild(row);
+      }
+      if (c.missing) {
+        const row = el("div", "row"); row.appendChild(el("span", "label", "Eksik"));
+        chips(row, c.missing, "miss"); card.appendChild(row);
+      }
+      card.appendChild(el("div", "src", "Kaynak: " + c.id));
+      card.appendChild(howSection(c));
       cards.appendChild(card);
     }
     box.appendChild(cards);
   }
-  for (const n of r.notes || []) box.appendChild(el("div", "note", n));
+  for (const n of r.notes || []) box.appendChild(el("div", "note", n.replace(/^Not:\s*/, "")));
   log.appendChild(box);
-  box.scrollIntoView({ behavior: "smooth", block: "end" });
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function addError(text) { log.appendChild(el("div", "msg bot note", text)); }
+function addLoading() {
+  const l = el("div", "loading");
+  l.setAttribute("role", "status");
+  const d = el("span", "dots"); d.append(el("span"), el("span"), el("span"));
+  l.append(d, el("span", "", "Tariflere bakıyorum…"));
+  log.appendChild(l);
+  return l;
+}
+
+function addError(text) { log.appendChild(el("div", "note error", text)); }
 
 form.addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -88,18 +316,21 @@ form.addEventListener("submit", async (ev) => {
   if (!text) return;
   addUser(text);
   input.value = "";
-  send.disabled = true; send.textContent = "Yanıtlanıyor…";
+  send.disabled = true;
+  const loading = addLoading();
   try {
     const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
                                            body: JSON.stringify({ session_id: sessionId, message: text }) });
-    if (!res.ok) { addError(res.status === 422 ? "Mesaj 1–500 karakter olmalı." : "Bir hata oluştu, tekrar dene."); return; }
+    loading.remove();
+    if (!res.ok) { addError(res.status === 422 ? "Mesaj 1–500 karakter olmalı." : "Yanıt alınamadı. Mesajı tekrar gönder."); return; }
     const r = await res.json();
     sessionId = r.session_id;
     addBot(r);
   } catch (e) {
-    addError("Sunucuya ulaşılamadı.");
+    loading.remove();
+    addError("Sunucuya ulaşılamadı. Sunucunun çalıştığını kontrol edip tekrar gönder.");
   } finally {
-    send.disabled = false; send.textContent = "Gönder"; input.focus();
+    send.disabled = false; input.focus();
   }
 });
 
@@ -113,9 +344,11 @@ document.getElementById("reset").addEventListener("click", async () => {
                                         body: JSON.stringify({ session_id: sessionId }) });
   }
   sessionId = null;
-  log.replaceChildren();
+  showEmpty();
   input.focus();
 });
+
+showEmpty();
 </script>
 </body>
 </html>

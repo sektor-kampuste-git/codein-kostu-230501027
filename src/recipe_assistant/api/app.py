@@ -5,10 +5,11 @@ import logging
 from collections.abc import Callable
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Path as PathParam, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from recipe_assistant.api.schemas import ChatRequest, ChatResponse, HealthResponse, ResetRequest
+from recipe_assistant.api.schemas import (MAX_RECIPE_ID, RECIPE_ID_PATTERN, ChatRequest, ChatResponse,
+                                          HealthResponse, RecipeDetailOut, ResetRequest)
 from recipe_assistant.api.service import ChatService
 from recipe_assistant.api.sessions import SessionStore
 
@@ -31,6 +32,14 @@ def create_app(service: ChatService, sessions: SessionStore, health: Callable[[]
         """Mesajı oturum durumuyla yanıtlar."""
         sid, state = sessions.get_or_create(req.session_id)
         return service.chat(sid, req.message.strip(), state)
+
+    @api.get("/recipes/{recipe_id}", response_model=RecipeDetailOut)
+    def get_recipe(recipe_id: str = PathParam(pattern=RECIPE_ID_PATTERN, max_length=MAX_RECIPE_ID)) -> RecipeDetailOut:
+        """Kartın 'Nasıl yapılır' ayrıntısı: kimlik biçimi doğrulanır (422), tarif yoksa 404."""
+        detail = service.recipe(recipe_id)
+        if detail is None:
+            raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
+        return detail
 
     @api.post("/session/reset")
     def post_reset(req: ResetRequest) -> dict[str, str]:

@@ -4,9 +4,12 @@ from __future__ import annotations
 import threading
 from typing import Protocol
 
-from recipe_assistant.api.schemas import ChatResponse, RecipeOut
+from recipe_assistant.api.schemas import (ChatResponse, CookingDetailOut, IngredientOut, RecipeDetailOut,
+                                          RecipeOut)
 from recipe_assistant.assistant import Turn
+from recipe_assistant.db.recipes import RecipeDetail, RecipeDetailSource
 from recipe_assistant.llm.analysis import ConversationState
+from recipe_assistant.recipe_text import cooking_details, split_steps
 
 FALLBACK_NOTE = ("LLM'siz mod: dil modeli şu an kullanılamadı (kota/zaman aşımı); bu yanıt kural tabanlı analiz ve "
                  "veriden kodla üretildi.")
@@ -34,11 +37,32 @@ def split_answer(text: str) -> tuple[str, list[str]]:
     return "\n".join(body).strip(), notes
 
 
+def _quantity(lo: float | None, hi: float | None) -> str | None:
+    """Miktar metni Türkçe ondalıkla: 0.5 -> '0,5', 1-2 aralığı -> '1-2'."""
+    if lo is None:
+        return None
+    fmt = lambda x: f"{x:g}".replace(".", ",")  # noqa: E731
+    return fmt(lo) if hi is None or hi == lo else f"{fmt(lo)}-{fmt(hi)}"
+
+
+def detail_out(d: RecipeDetail) -> RecipeDetailOut:
+    """Veritabanı ayrıntısını API şemasına çevirir: yapılış adımlara bölünür, derece/süre regex ile çıkarılır."""
+    steps = split_steps(d.steps_text)
+    total = (d.prep_min or 0) + (d.cook_min or 0) or None
+    return RecipeDetailOut(
+        id=d.recipe_id, title=d.title, steps=steps, servings=d.servings, total_min=total,
+        ingredients=[IngredientOut(group=i.group, raw=i.raw, quantity=_quantity(i.quantity_min, i.quantity_max),
+                                   unit=i.unit, name=i.name, note=i.note, optional=i.optional,
+                                   canonicals=i.canonicals) for i in d.ingredients],
+        cooking_details=[CookingDetailOut(text=c.text, kind=c.kind, step=c.step) for c in cooking_details(steps)])
+
+
 class ChatService:
     """İki asistan alır (LLM'li ya da None, LLM'siz). Veritabanı bağlantısı tek olduğu için turlar sırayla işlenir."""
 
-    def __init__(self, llm_bot: Assistant | None, rule_bot: Assistant) -> None:
-        self.llm_bot, self.rule_bot = llm_bot, rule_bot
+    def __init__(self, llm_bot: Assistant | None, rule_bot: Assistant,
+                 details: RecipeDetailSource | None = None) -> None:
+        self.llm_bot, self.rule_bot, self.details = llm_bot, rule_bot, details
         self._lock = threading.Lock()  # shortcut: tek bağlantı + kilit; çok kullanıcıda bağlantı havuzu gerekir
 
     def chat(self, session_id: str, message: str, state: ConversationState) -> ChatResponse:
@@ -56,3 +80,11 @@ class ChatService:
                    for rid, title in zip(turn.answer.recipe_ids, turn.answer.titles)]
         return ChatResponse(session_id=session_id, answer=answer, recipes=recipes, notes=notes, kind=turn.answer.kind,
                             mode="kural" if fell_back else "llm")
+
+    def recipe(self, recipe_id: str) -> RecipeDetailOut | None:
+        """Tarif ayrıntısı (aynı bağlantı kilidiyle); kaynak verilmemişse ya da tarif yoksa None."""
+        if self.details is None:
+            return None
+        with self._lock:
+            d = self.details.detail(recipe_id)
+        return detail_out(d) if d else None
