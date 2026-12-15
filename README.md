@@ -6,8 +6,8 @@ Kullanıcının elindeki malzemelere, istediği yemek türüne ya da sorduğu ye
 tariflerden** öneri yapan, eksik malzemeleri söyleyen ve her öneride kaynak tarifi gösteren Türkçe bir tarif asistanı
 (retrieval-augmented generation). Veride olmayan bir yemek sorulduğunda tarif uydurmaz, "veride bulunamadı" der.
 
-Durum: **Faz 3** — veri hattı (Faz 1), LLM'siz hibrit arama (Faz 2), LLM ile soru analizi + kaynağa dayalı yanıt
-(Faz 3/3b). Web arayüzü sonraki faz.
+Durum: **Faz 4** — veri hattı (Faz 1), LLM'siz hibrit arama (Faz 2), LLM ile soru analizi + kaynağa dayalı yanıt
+(Faz 3/3b), yerel web demosu (Faz 4).
 
 ## Mimari
 
@@ -142,6 +142,15 @@ Tarayıcıda `http://127.0.0.1:8000`. LLM'siz çalıştırmak için önce `$env:
 `{answer, recipes:[{id, title, matched, missing}], notes, kind, mode}`), `POST /api/session/reset`,
 `GET /api/recipes/{id}` ("Nasıl yapılır": malzeme satırları, adımlar, derece/süre; içerik doğrudan veritabanından,
 kimlik biçimi doğrulanır → 422, bulunamazsa 404).
+
+Arayüz: tek sayfa, vanilla HTML/CSS/JS, dış istek yok. Masaüstünde (≥1024 px) solda sohbet, sağda tarif paneli;
+"Nasıl yapılır" seçilen tarifin malzemelerini (elinde var / eksik işaretli), pişirme bilgilerini (derece/süre) ve
+adımlarını panelde açar. Telefonda panel alttan açılan bir sayfadır (kapat düğmesi, Esc). Koyu tema sistem ayarına göre
+otomatik açılır; iki temada da WCAG AA kontrast.
+
+![Masaüstü, tarif paneli açık](reports/ui/panel_acik_1280x900_v3.jpg)
+
+Diğer ekran görüntüleri (koyu tema, telefonda alt sayfa): `reports/ui/*_v3.jpg`.
 
 - Sunucu yalnızca 127.0.0.1'e bağlanır; CORS yok; mesaj 1–500 karakter (Pydantic); beklenmeyen hatada genel mesaj döner.
   Arayüz metni yalnızca `textContent` ile basar.
