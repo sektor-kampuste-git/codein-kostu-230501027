@@ -15,7 +15,7 @@ Kural (Ahmet, 2026-12-07): testler ve değerlendirme setleri okul reposuna girme
 | `data/dictionary/ingredients.csv` | kanonik malzeme sözlüğü; çalışma zamanında okunur (`config.DICTIONARY_CSV`) |
 | `scripts/` | veri profili, sözlük raporu ve değerlendirme betikleri (değerlendirme betikleri `data/eval/` setlerini ister) |
 | `reports/*.md` | ölçüm ve veri raporları (değerlendirme kanıtı) |
-| `reports/ui/*.jpg` | arayüz ekran görüntüleri (ilk tasarım ve `_v2`) |
+| `reports/ui/*_v3.jpg` | güncel arayüz ekran görüntüleri (eski tasarımlarınki kaldırıldı, git geçmişinde duruyor) |
 | `docs/` | proje raporu taslağı, akademi denetimi, faz planları, SOLID önerisi, teslim kriterleri, Ahmet seti şablonu, bu liste |
 | `requirements.txt`, `pyproject.toml` | bağımlılıklar ve pytest/paket ayarı |
 | `docker-compose.yml` | PostgreSQL + pgvector (yalnızca 127.0.0.1) |
