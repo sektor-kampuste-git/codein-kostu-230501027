@@ -9,7 +9,7 @@ python-dotenv==1.2.4
 # torch GPU (CUDA 13.0, RTX 50 serisi / sm_120): pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.13.0
 torch==2.13.0
 sentence-transformers==6.3.0
-# Faz 4 yerel web demosu (FastAPI + uvicorn); httpx yalnızca testlerde (fastapi.testclient)
+# Web demosu (FastAPI + uvicorn); httpx yalnızca testlerde (fastapi.testclient)
 fastapi==0.168.1
 uvicorn==0.57.0
 httpx==0.29.0

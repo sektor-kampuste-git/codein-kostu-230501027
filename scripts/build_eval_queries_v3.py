@@ -1,10 +1,10 @@
-"""Faz 3 değerlendirme seti v3 -> data/eval/queries_v3.jsonl (60 soru) + SHA-256 (dondurma).
+"""Değerlendirme seti v3 -> data/eval/queries_v3.jsonl (60 soru) + SHA-256 (dondurma).
 
-Faz 3 (LLM) kodundan ÖNCE yazıldı ve donduruldu. v2'de görülen açık türlerini hedefler: çoklu yazım hatası,
+LLM kodundan ÖNCE yazıldı ve donduruldu. v2'de görülen açık türlerini hedefler: çoklu yazım hatası,
 yabancı/farklı yazılmış yemek adları ('çizkek', 'lasagna'), eksiksiz malzeme (S1) soruları, sözcükleri veride
 geçen ama kendisi veride olmayan birleşik yemek adları ('balık ekmek'), hariç tutmalar ve malzeme listesini
 güncelleyen çok turlu konuşmalar ('domatesi çıkar'). Kabul kuralları v2 ile aynıdır (`build_eval_queries_v2.Rules`).
-Çok turlu sorularda beklenen kanonikler SON durumdur. Bu set de bu oturumda yazıldı: tam bağımsız değildir.
+Çok turlu sorularda beklenen kanonikler SON durumdur. Bu set de kodu yazan yapay zekâ asistanıyla hazırlandı: tam bağımsız değildir.
 Çalıştırma (DB ayakta olmalı): $env:PYTHONPATH="src;scripts"; .venv\\Scripts\\python.exe scripts\\build_eval_queries_v3.py
 """
 from __future__ import annotations

@@ -405,7 +405,8 @@ async function submitText(raw) {
                                            body: JSON.stringify({ session_id: sessionId, message: text }) });
     if (mine !== convo) return;  // bu arada yeni sohbet başladı: eski yanıt gösterilmez
     loading.remove();
-    if (!res.ok) { failed(res.status === 422 ? "Mesaj 1–500 karakter olmalı." : "Yanıt alınamadı.", text); return; }
+    if (!res.ok) { failed({ 422: "Mesaj 1–500 karakter olmalı.", 429: "Çok hızlı mesaj gönderdin. Bir dakika bekleyip yeniden dene." }[res.status]
+                          || "Yanıt alınamadı.", text); return; }
     const r = await res.json();
     const expired = restoredSession && r.session_id !== restoredSession;
     restoredSession = null;

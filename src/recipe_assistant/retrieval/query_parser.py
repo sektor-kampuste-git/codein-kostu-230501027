@@ -102,6 +102,11 @@ class _Mention:
     edited: bool = False  # düzenleme mesafesi yedeğiyle bulundu
 
 
+_PICK_RE = re.compile(r"\bhangi(?:si|leri)")
+_PICK_FILL_RE = re.compile(r"\bhangi(?:si|leri)\w*|\b(?:bunlar|içler|aralar|öneriler)\w*|\bolan\w*|\b(?:yi|yapa)yebilirim\b"
+                           r"|\byapabilirim\b|\?")
+
+
 class QueryParser:
     """Sözlük tabanlı soru ayrıştırıcı. Sözlük dışarıdan verilir (bağımlılık enjeksiyonu)."""
 
@@ -361,6 +366,12 @@ class QueryParser:
             return None
         label = next((name.lower() for name, items in self.exclusion_groups() if set(items) == set(q.excluded)), None)
         return label or ", ".join(q.excluded[:3]) + (" ve benzerleri" if len(q.excluded) > 3 else ""), q.excluded
+
+    def picks(self, text: str) -> tuple[str, list[str]] | None:
+        """Öneriler arasından süzerek seçtiren soru ('bunlardan sütsüz olanı hangisi?', 'fıstık alerjim var, hangisini
+        yiyebilirim?'): `restriction` gibi ad ve dışlananlar. Başka bir şey de soruluyorsa None."""
+        low = tr_lower(text)
+        return self.restriction(_PICK_FILL_RE.sub(" ", low)) if _PICK_RE.search(low) else None
 
     def asks_other(self, text: str, last: ParsedQuery) -> str | None:
         """Son istek (`last`) için yeni öneri isteyen mesaj: 'other' ('başka öner', 'bunları beğenmedim') ya da 'lighter'

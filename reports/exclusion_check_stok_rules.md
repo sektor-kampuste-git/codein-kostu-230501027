@@ -2,8 +2,8 @@
 
 | set | ihlalli sonuç / sonuç | ihlalli soru / soru |
 |---|---|---|
-| ahmet | 0/50 | 0/7 |
-| ahmet2 | 0/50 | 0/5 |
+| kullanici1 | 0/50 | 0/7 |
+| kullanici2 | 0/50 | 0/5 |
 | pool_dev | 0/110 | 0/11 |
 | pool_test | 0/166 | 0/17 |
 | pool_deepseek | 0/40 | 0/5 |

@@ -2,17 +2,21 @@
 from __future__ import annotations
 
 import re
+import time
 from typing import Protocol
 
 from recipe_assistant.api.schemas import (ChatResponse, CookingDetailOut, FilterChip, IngredientOut,
                                           RecipeDetailOut, RecipeOut)
 from recipe_assistant.assistant import Turn
 from recipe_assistant.db.recipes import RecipeDetail, RecipeDetailSource
+from recipe_assistant.ingest.ingredients import tr_lower
+from recipe_assistant.llm import collect_usage
 from recipe_assistant.llm.analysis import ConversationState
-from recipe_assistant.llm.answer import ALLERGY_RE, DIABETES_NOTE, drop_assurance
+from recipe_assistant.llm.answer import ALLERGY_RE, DIABETES_NOTE, DIABETES_RE, drop_assurance
 from recipe_assistant.retrieval.lexicon import _SUGARS, derived_of
 from recipe_assistant.retrieval.traits import SPICY, excluded_in_steps, hot_in_steps
 from recipe_assistant.recipe_text import cooking_details, split_steps
+from recipe_assistant.trace import TraceLog
 
 FALLBACK_NOTE = ("LLM'siz mod: dil modeli şu an kullanılamadı (kota/zaman aşımı); bu yanıt kural tabanlı analiz ve "
                  "veriden kodla üretildi.")
@@ -66,6 +70,9 @@ def split_answer(text: str) -> tuple[str, list[str]]:
     return "\n".join(body).strip(), notes
 
 
+# toz şeker olmadan da şeker getiren malzemeler (diyabet uyarısı); taze meyvelerden yalnızca muz ve hurma
+_SWEET_RE = re.compile(r"pekmez|\bbalı?\b(?! kaba)|reçel|marmela[td]|hurma|kuru (?:üzüm|incir|kayısı|erik|dut|meyve)|\bmuz|çikolata|nutella"
+                       r"|bisküvi|krem şanti|puding|lokum|dondurma|şurup|şerbet")
 _NUT_TO = {"ceviz": "cevize", "fındık": "fındığa", "fıstık": "fıstığa", "badem": "bademe"}
 
 
@@ -107,20 +114,32 @@ class ChatService:
     paralel işlenir (`db.pool`); paylaşılan bileşenler (hız sınırlayıcı, embedding modeli) kendi kilitlerini tutar."""
 
     def __init__(self, llm_bot: Assistant | None, rule_bot: Assistant,
-                 details: RecipeDetailSource | None = None, groups: list[tuple[str, list[str]]] | None = None) -> None:
+                 details: RecipeDetailSource | None = None, groups: list[tuple[str, list[str]]] | None = None,
+                 trace: TraceLog | None = None) -> None:
         self.llm_bot, self.rule_bot, self.details = llm_bot, rule_bot, details
+        self.trace = trace  # None: iz yazılmaz
         self.groups = groups or []  # şerit dışlama grupları; verilmezse her dışlama tek çip
 
     def chat(self, session_id: str, message: str, state: ConversationState) -> ChatResponse:
         """Mesajı yanıtlar. LLM analizi ya da yanıtı başarısız olduysa mod 'kural' ve kullanıcıya not eklenir."""
-        turn = (self.llm_bot or self.rule_bot).respond(message, state)
+        started = time.perf_counter()
+        with collect_usage() as used:
+            turn = (self.llm_bot or self.rule_bot).respond(message, state)
         fell_back = self.llm_bot is None or turn.source == "rules-fallback" or turn.answer.kind == "fallback"
         answer, notes = split_answer(turn.answer.text)
         if fell_back and self.llm_bot is not None:
             notes.append(FALLBACK_NOTE)
-        if any(ALLERGY_RE.search(m) for m in [*state.messages, message]):
+        allergy = any(ALLERGY_RE.search(m) for m in [*state.messages, message])
+        if allergy or any(DIABETES_RE.search(m) for m in [*state.messages, message]):
             answer = drop_assurance(answer)
-        return self._response(session_id, turn, answer, notes, state, "kural" if fell_back else "llm")
+        resp = self._response(session_id, turn, answer, notes, state, "kural" if fell_back else "llm")
+        if self.trace:
+            checks = {"dışlama süzgeci": state.excluded, "atıf çıkarıldı": turn.answer.dropped_citations,
+                      "alerji güvencesi denetimi": allergy, "yapılış uyarısı": any(r.warning for r in resp.recipes),
+                      "LLM'siz yedek": fell_back and self.llm_bot, "tarif önerilmedi": not resp.recipes}
+            self.trace.write(message, used, time.perf_counter() - started, intent=turn.intent, kind=turn.answer.kind,
+                             mode=resp.mode, recipe_ids=turn.answer.recipe_ids, checks=[k for k, v in checks.items() if v])
+        return resp
 
     def remove_filter(self, session_id: str, state: ConversationState, kind: str, label: str) -> ChatResponse | None:
         """Şeritten malzeme ya da dışlama çipini (grubun tamamını) çıkarır ve son aramayı yeni süzgeçle LLM'siz
@@ -159,6 +178,12 @@ class ChatService:
             named = ", ".join(f"{title} ({', '.join(nuts[rid])})" for rid, title in zip(turn.answer.recipe_ids, turn.answer.titles) if rid in nuts)
             notes.append(f"Not: Diğer kuruyemişler: {named}; {advice}")
             warnings |= {rid: " ".join(filter(None, [warnings.get(rid), f"Tarifte {', '.join(n)} var; {advice}"])) for rid, n in nuts.items()}
+        sweet = self._sweeteners(turn, state)
+        if sweet:
+            advice = "bunlar da şeker içerir. Size uygun olup olmadığını doktorunuza sorun."
+            named = ", ".join(f"{title} ({', '.join(sweet[rid])})" for rid, title in zip(turn.answer.recipe_ids, turn.answer.titles) if rid in sweet)
+            notes.append(f"Not: Toz şeker dışındaki şeker kaynakları: {named}; {advice}")
+            warnings |= {rid: " ".join(filter(None, [warnings.get(rid), f"Tarifte {', '.join(s)} var; {advice}"])) for rid, s in sweet.items()}
         by_id = {h.recipe_id: h for h in turn.hits}
         recipes = [RecipeOut(id=rid, title=title, matched=by_id[rid].matched if rid in by_id else [],
                              missing=[m.lstrip("?") for m in by_id[rid].missing]
@@ -184,6 +209,13 @@ class ChatService:
             if texts:
                 out[rid] = " ".join(texts)
         return out
+
+    def _sweeteners(self, turn: Turn, state: ConversationState) -> dict[str, list[str]]:
+        """Diyabet yazıldıysa pekmez, bal, çikolata gibi şeker kaynağı geçen tarifler: {kimlik: malzemeler}. Tarif elenmez."""
+        if self.details is None or not any(DIABETES_RE.search(m) for m in state.messages):
+            return {}
+        return {rid: found for rid in turn.answer.recipe_ids if (d := self.details.detail(rid))
+                and (found := list(dict.fromkeys(_SWEET_RE.findall(tr_lower(". ".join(i.raw for i in d.ingredients))))))}
 
     def _other_nuts(self, turn: Turn, state: ConversationState) -> tuple[dict[str, list[str]], str]:
         """Tek bir kuruyemişe alerji yazıldıysa başka kuruyemiş geçen tarifler ({kimlik: kuruyemişler}) ve öneri metni.

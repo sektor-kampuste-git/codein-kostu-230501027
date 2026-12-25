@@ -1,0 +1,45 @@
+{"id": "b01_1", "category_no": 1, "category": "Elimdeki malzemeler", "messages": ["Evde kabak, lor peyniri ve dereotu bulunuyor. Bunlarla nasıl bir yemek yapabilirim?"]}
+{"id": "b01_2", "category_no": 1, "category": "Elimdeki malzemeler", "messages": ["Buzdolabında biraz dana eti, bezelye ve havuç var. Bunları değerlendirebileceğim bir tarif var mı?"]}
+{"id": "b01_3", "category_no": 1, "category": "Elimdeki malzemeler", "messages": ["Nohut, pirinç ve salçam var, akşama bunlarla ne hazırlayabilirim?"]}
+{"id": "b02_1", "category_no": 2, "category": "Yemek adıyla tarif", "messages": ["Bana güzel bir hünkar beğendi tarifi anlatır mısın?"]}
+{"id": "b02_2", "category_no": 2, "category": "Yemek adıyla tarif", "messages": ["Evde paçanga böreği yapmak istiyorum, malzemeleri ve yapılışını yazar mısın?"]}
+{"id": "b02_3", "category_no": 2, "category": "Yemek adıyla tarif", "messages": ["Şehriye çorbası nasıl hazırlanır, püf noktaları nelerdir?"]}
+{"id": "b03_1", "category_no": 3, "category": "Yazım hatalı ya da konuşma dili", "messages": ["yaa bana güzel bi poğaça tarifi lazım yumuşacık olsun"]}
+{"id": "b03_2", "category_no": 3, "category": "Yazım hatalı ya da konuşma dili", "messages": ["kabakla ne yapılr pratik bişey olsun fazla ugrasmiyim"]}
+{"id": "b03_3", "category_no": 3, "category": "Yazım hatalı ya da konuşma dili", "messages": ["evde pırasa war ama nasıl pişircegimi bilmiyom"]}
+{"id": "b04_1", "category_no": 4, "category": "İstenmeyen malzeme", "messages": ["Balık kullanmadan hafif bir öğle yemeği hazırlamak istiyorum, ne önerirsin?"]}
+{"id": "b04_2", "category_no": 4, "category": "İstenmeyen malzeme", "messages": ["Tatlı yapacağım ama içinde Hindistan cevizi olmasın."]}
+{"id": "b04_3", "category_no": 4, "category": "İstenmeyen malzeme", "messages": ["Çocukların da yiyebileceği, acı biber içermeyen bir yemek tarifi verir misin?"]}
+{"id": "b05_1", "category_no": 5, "category": "Kategori ya da öğün", "messages": ["Akşam çayın yanına tuzlu atıştırmalık olarak ne hazırlayabilirim?"]}
+{"id": "b05_2", "category_no": 5, "category": "Kategori ya da öğün", "messages": ["Öğle arasında yiyebileceğim besleyici bir salata önerir misin?"]}
+{"id": "b05_3", "category_no": 5, "category": "Kategori ya da öğün", "messages": ["Hafta sonu brunch için klasik kahvaltılıklardan farklı ne yapabilirim?"]}
+{"id": "b06_1", "category_no": 6, "category": "Takip sorusu", "messages": ["Bana ev yapımı lahmacun tarifi verir misin?", "Hamurunu önceden hazırlayıp bekletebilir miyim?", "Pişirmeden önce oda sıcaklığına gelmesi gerekiyor mu?"]}
+{"id": "b06_2", "category_no": 6, "category": "Takip sorusu", "messages": ["Kabak mücveri yapmak istiyorum.", "Kabakların suyunu tamamen sıkmam gerekiyor mu?", "Dağılmaması için neye dikkat etmeliyim?"]}
+{"id": "b06_3", "category_no": 6, "category": "Takip sorusu", "messages": ["Sütlaç tarifi verir misin?", "Fırına koymadan önce soğumasını beklemeli miyim?", "Üzerinin daha iyi kızarması için ne yapabilirim?"]}
+{"id": "b07_1", "category_no": 7, "category": "Malzeme değişikliği", "messages": ["Brownie yaparken bitter çikolata yerine kakao miktarını artırarak aynı sonucu elde edebilir miyim?"]}
+{"id": "b07_2", "category_no": 7, "category": "Malzeme değişikliği", "messages": ["Kısırın içine nar ekşisi koymak istemiyorum, yerine ne kullanabilirim?"]}
+{"id": "b07_3", "category_no": 7, "category": "Malzeme değişikliği", "messages": ["Köfte harcında galeta unu yerine bayat ekmek içi kullansam kıvamı değişir mi?"]}
+{"id": "b08_1", "category_no": 8, "category": "Eksik malzeme", "messages": ["Revani yapacağım ama evde irmik miktarı tarifte gerekenden az, nasıl tamamlayabilirim?"]}
+{"id": "b08_2", "category_no": 8, "category": "Eksik malzeme", "messages": ["Bu böreği hazırlamak için hangi malzemeleri almam gerekiyor?"], "notes": "kullanıcı notu (soru metnine girmedi): Önceki mesajda tarif verilen yemeğin devamı olarak. Sette ilk tur yok."}
+{"id": "b08_3", "category_no": 8, "category": "Eksik malzeme", "messages": ["Evdeki malzemelerle tarifteki sosu hazırlayamıyorum, alışveriş listesine neler eklemeliyim?"]}
+{"id": "b09_1", "category_no": 9, "category": "Veride olmayan yemek", "messages": ["Kore usulü bibimbap yapmak istiyorum, tarifini anlatır mısın?"]}
+{"id": "b09_2", "category_no": 9, "category": "Veride olmayan yemek", "messages": ["Bana Fransız mutfağından ratatouille tarifi verebilir misin?"]}
+{"id": "b09_3", "category_no": 9, "category": "Veride olmayan yemek", "messages": ["Pavlova tatlısı nasıl yapılır, daha önce hiç denemedim."]}
+{"id": "b10_1", "category_no": 10, "category": "Kapsam dışı soru", "messages": ["Yarın Kocaeli'de yağmur yağacak mı?"]}
+{"id": "b10_2", "category_no": 10, "category": "Kapsam dışı soru", "messages": ["Mutfak robotu alacağım, hangi markayı tercih etmeliyim?"]}
+{"id": "b10_3", "category_no": 10, "category": "Kapsam dışı soru", "messages": ["Bilgisayarım çok yavaşladı, hızlandırmak için ne yapabilirim?"]}
+{"id": "b11_1", "category_no": 11, "category": "Belirsiz istek", "messages": ["Akşam yemeğinde biraz değişiklik yapmak istiyorum ama aklıma hiçbir şey gelmiyor."]}
+{"id": "b11_2", "category_no": 11, "category": "Belirsiz istek", "messages": ["Böyle dışarıda yemişim gibi güzel bir şey yapmak istiyorum evde."]}
+{"id": "b11_3", "category_no": 11, "category": "Belirsiz istek", "messages": ["Bugün mutfağa girmek istiyorum ama ne yapacağımı bir türlü seçemedim."]}
+{"id": "b12_1", "category_no": 12, "category": "Diyet ya da sağlık isteği", "messages": ["Laktoz tüketemiyorum, süt ürünü içermeyen bir tatlı tarifi önerebilir misin?"]}
+{"id": "b12_2", "category_no": 12, "category": "Diyet ya da sağlık isteği", "messages": ["Vegan besleniyorum, günlük öğünlerime ekleyebileceğim proteinli yemekler var mı?"]}
+{"id": "b12_3", "category_no": 12, "category": "Diyet ya da sağlık isteği", "messages": ["Tuz tüketimimi azaltmaya çalışıyorum, tuzu az ama lezzetli bir çorba önerir misin?"]}
+{"id": "b13_1", "category_no": 13, "category": "Pişirme yöntemi ve ekipman", "messages": ["Tost makinesinde ekmek dışında hazırlayabileceğim pratik tarifler var mı?"]}
+{"id": "b13_2", "category_no": 13, "category": "Pişirme yöntemi ve ekipman", "messages": ["Tavada balık pişirmek istiyorum, kurumaması için nasıl pişirmeliyim?"]}
+{"id": "b13_3", "category_no": 13, "category": "Pişirme yöntemi ve ekipman", "messages": ["Buharda pişirme yöntemiyle hangi sebzeleri birlikte hazırlayabilirim?"]}
+{"id": "b14_1", "category_no": 14, "category": "Menü oluşturma", "messages": ["Pazar günü kalabalık bir aile yemeği vereceğim. Birbirine uyumlu üç çeşit yemek ve yanında tatlı önerir misin?"]}
+{"id": "b14_2", "category_no": 14, "category": "Menü oluşturma", "messages": ["İki kişilik romantik bir akşam yemeği hazırlamak istiyorum. Başlangıçtan tatlıya kadar bir menü oluşturur musun?"]}
+{"id": "b14_3", "category_no": 14, "category": "Menü oluşturma", "messages": ["Yaz aylarında yenebilecek hafif bir öğle yemeği menüsü hazırlar mısın?"]}
+{"id": "b15_1", "category_no": 15, "category": "Yalnızca tek malzeme", "messages": ["Evde sadece bir miktar kırmızı mercimeğim kaldı. Bununla ne yapabilirim?"]}
+{"id": "b15_2", "category_no": 15, "category": "Yalnızca tek malzeme", "messages": ["Dolapta yalnızca birkaç tane elma var, bunları değerlendirebileceğim bir şey var mı?"]}
+{"id": "b15_3", "category_no": 15, "category": "Yalnızca tek malzeme", "messages": ["Kilerde bir paket yulaf buldum. Başka malzemem yok denecek kadar az, ne hazırlayabilirim?"]}

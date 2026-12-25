@@ -1,0 +1,9 @@
+{"nos": "1-10", "label": "gecti"}
+{"nos": "11", "label": "kaldi", "note": "Köfte harcı olarak sorduğu için köfte olduğunu anlamalı ve ona göre tarifleri önüne getirmeliydi"}
+{"nos": "12", "label": "gecti"}
+{"nos": "13", "label": "emin_degilim", "note": "Eğer gerçekten böyle bir tarif yoksa geçti. Eğer veri setinde varsa kaldı"}
+{"nos": "14-17", "label": "gecti"}
+{"nos": "18", "label": "emin_degilim", "note": "Eğer balıkla alakalı bir tarif yoksa geçti. Eğer balıkla alakalı tarif varsa ve orada pişirme detayları varsa bunlarla alakalı bilgi vermeliydi."}
+{"nos": "19-28", "label": "gecti"}
+{"nos": "29", "label": "emin_degilim", "note": "Eğer veride buharda pişirmeyle alakalı bir şey yoksa geçti. Eğer böyle bir tarif varsa kaldı."}
+{"nos": "30", "label": "gecti"}

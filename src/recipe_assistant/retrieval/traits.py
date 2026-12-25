@@ -14,7 +14,7 @@ SPICY = "acı malzeme"
 OVEN = "fırın kullanımı"
 
 # Güvenli taraf: acı olabilen satır elenir, tatlı olduğu belli olan (kapya, dolmalık, çarliston, köz, 'tatlı toz biber')
-# elenmez. Sucuk da elenir: acılı mı acısız mı olduğu veride yazmıyor (Ahmet kararı, 2026-12-24).
+# elenmez. Sucuk da elenir: acılı mı acısız mı olduğu veride yazmıyor (proje kararı, 2026-12-24).
 # Önce acı olmayanlar metinden silinir: karabiber, beyaz biber, biberiye, acı badem, 'acısız şalgam suyu'.
 _LOW = "lower(translate({}, 'İI', 'iı'))"
 _NOT_HOT = (r"kara ?biber|beyaz biber|biberiye|acı badem\w*|acısız( \w+)?( \w+)?( \w+)?"

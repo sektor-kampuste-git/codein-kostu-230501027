@@ -14,8 +14,8 @@ COPY db ./db
 COPY data/dictionary ./data/dictionary
 
 RUN useradd --create-home --uid 1000 app \
-    && mkdir -p /app/models /app/data/raw /app/data/processed /app/reports \
-    && chown -R app /app/models /app/data /app/reports
+    && mkdir -p /app/models /app/data/raw /app/data/processed /app/reports /app/traces \
+    && chown -R app /app/models /app/data /app/reports /app/traces
 USER app
 
 EXPOSE 8000

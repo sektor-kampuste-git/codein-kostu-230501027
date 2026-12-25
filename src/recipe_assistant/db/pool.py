@@ -10,11 +10,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from psycopg import Connection
-from psycopg.conninfo import make_conninfo
+from psycopg import Connection, OperationalError
 from psycopg_pool import ConnectionPool
 
-from recipe_assistant.config import db_settings
+from recipe_assistant import config
+from recipe_assistant.db import conninfo, hide_details_in_pool_log
 
 
 class _Rows:
@@ -39,17 +39,24 @@ class PooledConnection:
         self._pool = pool
 
     def execute(self, query: Any, params: Any = None) -> _Rows:
-        """Sorguyu çalıştırır; satır döndürmeyen komutta (SET) boş sonuç."""
+        """Sorguyu çalıştırır; satır döndürmeyen komutta (SET) boş sonuç. Bağlantı kopmuşsa (uyuyan sunucu) havuz
+        yenilenir ve sorgu bir kez yinelenir: uygulama yalnızca okuma yapar."""
+        try:
+            return self._run(query, params)
+        except OperationalError:
+            self._pool.check()
+            return self._run(query, params)
+
+    def _run(self, query: Any, params: Any) -> _Rows:
         with self._pool.connection() as conn:
             cur = conn.execute(query, params)
             return _Rows(cur.fetchall() if cur.description else [])
 
 
-def make_pool(min_size: int, max_size: int, configure_sql: Sequence[str] = (), timeout: float = 10.0) -> ConnectionPool:
+def make_pool(min_size: int, max_size: int, configure_sql: Sequence[str] = (), timeout: float | None = None) -> ConnectionPool:
     """Ayarlardaki veritabanına açık bir havuz kurar; ilk bağlantılar hazır olana kadar bekler (DB yoksa hata)."""
-    s = db_settings()
-    conninfo = make_conninfo(host=s.host, port=s.port, user=s.user, dbname=s.dbname, password=s.password,
-                             connect_timeout=5)
+    hide_details_in_pool_log()
+    timeout = timeout or 2 * config.db_connection_settings()[0]
 
     def configure(conn: Connection) -> None:
         """Havuzun açtığı her yeni bağlantıda ayar komutlarını çalıştırır."""
@@ -57,7 +64,7 @@ def make_pool(min_size: int, max_size: int, configure_sql: Sequence[str] = (), t
             conn.execute(stmt)
         conn.commit()
 
-    pool = ConnectionPool(conninfo, min_size=min_size, max_size=max_size, configure=configure, open=True,
+    pool = ConnectionPool(conninfo(), min_size=min_size, max_size=max_size, configure=configure, open=True,
                           timeout=timeout, name="recipe-assistant")
     pool.wait(timeout=timeout)
     return pool

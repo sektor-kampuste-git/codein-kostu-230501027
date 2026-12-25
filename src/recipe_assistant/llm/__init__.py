@@ -1,8 +1,8 @@
-"""LLM katmanı: `LLMClient` protokolü, OpenAI uyumlu sohbet istemcisi (Groq, Mistral), hız sınırlayıcı ve
-testler için `FakeLLMClient`.
+"""LLM katmanı: `LLMClient` protokolü, OpenAI uyumlu sohbet istemcisi, hız sınırlayıcı ve testler için
+`FakeLLMClient`.
 
-Sağlayıcı SDK'ları yerine standart kütüphane (`urllib`) kullanılır: iki sağlayıcı da aynı OpenAI uyumlu
-`/chat/completions` uç noktasını sunuyor, tek bir küçük istemci ikisini de karşılıyor ve yeni bağımlılık gerekmiyor.
+Sağlayıcı SDK'ları yerine standart kütüphane (`urllib`) kullanılır: sağlayıcılar aynı OpenAI uyumlu `/chat/completions`
+uç noktasını sunuyor, tek bir küçük istemci hepsini karşılıyor ve yeni bağımlılık gerekmiyor. Ollama kendi ucuyla çağrılır.
 Zaman aşımı, 429'da `retry-after`'a uyma, 5xx'te üstel geri çekilme ve istemci tarafı RPM/TPM sınırlaması buradadır.
 """
 from __future__ import annotations
@@ -15,13 +15,16 @@ import time
 import urllib.error
 import urllib.request
 from collections import deque
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
 from recipe_assistant import config
 
-__all__ = ["LLMClient", "LLMResponse", "LLMError", "ChatAPIClient", "RateLimiter", "FakeLLMClient", "make_client"]
+__all__ = ["LLMClient", "LLMResponse", "LLMError", "ChatAPIClient", "RateLimiter", "FakeLLMClient", "collect_usage",
+           "make_client"]
 
 log = logging.getLogger(__name__)
 Message = dict[str, str]
@@ -43,6 +46,20 @@ class LLMResponse:
     completion_tokens: int = 0
     latency_s: float = 0.0
     truncated: bool = False  # yanıt `max_tokens` sınırında kesildi
+
+
+_USAGE: ContextVar[list[LLMResponse] | None] = ContextVar("llm_usage", default=None)
+
+
+@contextmanager
+def collect_usage() -> Iterator[list[LLMResponse]]:
+    """Blok içinde bu iş parçacığında tamamlanan LLM yanıtlarını toplar; eşzamanlı turların tokenları karışmaz."""
+    used: list[LLMResponse] = []
+    token = _USAGE.set(used)
+    try:
+        yield used
+    finally:
+        _USAGE.reset(token)
 
 
 @runtime_checkable
@@ -100,10 +117,30 @@ class RateLimiter:
                 self._events[-1] = (self._events[-1][0], tokens)
 
 
+def _ollama_transport(url: str, headers: dict[str, str], body: bytes, timeout: float) -> tuple[int, dict, bytes]:
+    """OpenAI biçimli isteği Ollama'nın yerel `/api/chat` ucuna çevirir. OpenAI uyumlu ucu bağlam boyunu almaz;
+    varsayılan sınırı aşan istemin başı sessizce kesilirdi."""
+    p = json.loads(body)
+    native = {"model": p["model"], "messages": p["messages"], "stream": False, "think": False,
+              "options": {"num_ctx": config.OLLAMA_NUM_CTX, "num_predict": p["max_tokens"], "temperature": p["temperature"]},
+              **({"format": "json"} if "response_format" in p else {})}
+    status, rh, data = _urllib_transport(url.replace("/v1/chat/completions", "/api/chat"), headers,
+                                         json.dumps(native, ensure_ascii=False).encode("utf-8"), timeout)
+    if status != 200:
+        return status, rh, data
+    try:
+        d = json.loads(data)
+        out = {"choices": [{"message": d["message"], "finish_reason": d.get("done_reason")}],
+               "usage": {"prompt_tokens": d.get("prompt_eval_count", 0), "completion_tokens": d.get("eval_count", 0)}}
+    except (ValueError, KeyError, TypeError):
+        return status, rh, data  # beklenmeyen gövde: istemci `LLMError` üretir
+    return status, rh, json.dumps(out).encode()
+
+
 def _urllib_transport(url: str, headers: dict[str, str], body: bytes, timeout: float) -> tuple[int, dict, bytes]:
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (sabit https uç noktası)
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (adres yalnızca yapılandırmadan gelir)
             return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
     except urllib.error.HTTPError as e:
         return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, e.read()
@@ -142,7 +179,9 @@ class ChatAPIClient:
             payload["response_format"] = {"type": "json_object"}
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         # varsayılan 'Python-urllib' ajanı bazı CDN'lerde 403 alıyor
-        headers = {"Authorization": f"Bearer {self._key}", "Content-Type": "application/json", "User-Agent": USER_AGENT}
+        headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
+        if self._key:
+            headers["Authorization"] = f"Bearer {self._key}"
         est = len(body) // 3 + max_tokens  # kaba token tahmini (TPM sınırlayıcı için)
         last = ""
         waited = 0.0
@@ -155,8 +194,12 @@ class ChatAPIClient:
             if status == 200:
                 r = self._parse(data, self._clock() - t0)
                 self._limiter.settle(r.prompt_tokens + r.completion_tokens or est)
+                if (used := _USAGE.get()) is not None:
+                    used.append(r)
                 return r
-            last = f"HTTP {status}: {data[:200].decode('utf-8', 'replace')}".replace(self._key, "***")
+            last = f"HTTP {status}: {data[:200].decode('utf-8', 'replace')}"
+            if self._key:
+                last = last.replace(self._key, "***")
             if status not in (0, 429) and status < 500 or attempt == self._max_retries:
                 break
             wait = float(rh.get("retry-after", 0) or 0) if status == 429 else 0.0
@@ -209,15 +252,20 @@ class FakeLLMClient:
 
 def make_client(provider: str | None = None, model: str | None = None,
                 max_wait_s: float | None = None) -> ChatAPIClient:
-    """Ayarlardaki sağlayıcı için istemci kurar (anahtar `config.llm_api_key`). Ollama henüz uygulanmadı.
+    """Ayarlardaki sağlayıcı için istemci kurar (anahtar `config.llm_api_key`).
     `max_wait_s`: bir çağrıda toplam bekleme/zaman aşımı üst sınırı (web demosu); None = CLI/değerlendirme davranışı."""
     name = provider or config.llm_provider()
-    if name == "ollama":
-        raise NotImplementedError("Ollama yedeği yalnızca arayüz düzeyinde; henüz uygulanmadı.")
     p = config.LLM_PROVIDERS[name]
     model = model or config.llm_model(name)
     # gpt-oss akıl yürütme modelidir: düşük çaba token bütçesini korur, akıl yürütme metni yanıta girmez.
     extra = {"reasoning_effort": "low", "include_reasoning": False} if "gpt-oss" in model else {}
-    return ChatAPIClient(p["base_url"], config.llm_api_key(name), model, extra=extra,
+    if name == "gemini":
+        extra = {"reasoning_effort": "low"}  # Gemini 3'te akıl yürütme kapatılamıyor, token bütçesini yer
+    if "openrouter.ai" in config.llm_base_url(name):
+        if not model.endswith(":free"):
+            raise RuntimeError(f"OpenRouter'da yalnızca ':free' ile biten ücretsiz modeller kullanılır, seçili model: {model}")
+        extra = {"reasoning": {"enabled": False}}
+    return ChatAPIClient(config.llm_base_url(name), config.llm_api_key(name), model, extra=extra,
+                         transport=_ollama_transport if name == "ollama" else _urllib_transport,
                          limiter=RateLimiter(p["rpm"], p["tpm"]), max_wait_s=max_wait_s,
                          timeout=min(config.LLM_TIMEOUT_S, max_wait_s) if max_wait_s else config.LLM_TIMEOUT_S)

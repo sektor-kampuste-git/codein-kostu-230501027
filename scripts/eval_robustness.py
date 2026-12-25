@@ -15,13 +15,13 @@ from __future__ import annotations
 import random
 import re
 
-from eval_llm import ALL_CANONICALS_SQL, _f, connect, load_ahmet, make_bot, metrics, run_all
+from eval_llm import ALL_CANONICALS_SQL, _f, connect, load_labeled, make_bot, metrics, run_all
 from recipe_assistant.config import REPORTS_DIR
 from recipe_assistant.ingest.canonical import Dictionary
 from recipe_assistant.retrieval.query_parser import QueryParser
 
 SEED = 42
-SETS = ("ahmet2", "pool_dev", "pool_test")
+SETS = ("kullanici2", "pool_dev", "pool_test")
 _ASCII = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
 _ABBREV = [(r"\bbir\b", "bi"), (r"\bşey\b", "şy"), (r"\bmisin\b", "msn"), (r"\bvar mı\b", "varmı"),
            (r"\bnasıl\b", "nsl"), (r"\byapabilirim\b", "yapabilrm")]
@@ -84,7 +84,7 @@ def main() -> None:
             allcanon.setdefault(rid, set()).update(x for x in (name, parent) if x)
         bot = make_bot(conn, parser, None)
         for st in SETS:
-            recs, _ = load_ahmet(st)
+            recs, _ = load_labeled(st)
             rows = {"özgün": run_all(f"robust_{st}_ozgun_rules", bot, recs, None)}
             for name, fn in PERTURBATIONS.items():
                 rows[name] = run_all(f"robust_{st}_{name}_rules", bot, perturb(recs, fn), None)

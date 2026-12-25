@@ -11,7 +11,7 @@ import argparse
 import json
 import re
 
-from eval_llm import RUNS, load_ahmet, make_bot
+from eval_llm import RUNS, load_labeled, make_bot
 from recipe_assistant.config import EVAL_DIR, REPORTS_DIR
 from recipe_assistant.db import connect
 from recipe_assistant.ingest.canonical import Dictionary
@@ -20,7 +20,7 @@ from recipe_assistant.llm.analysis import ConversationState
 from recipe_assistant.retrieval.query_parser import QueryParser, fold as _fold
 from recipe_assistant.retrieval.structured import ALL_CANONICALS_SQL
 
-SETS = ["ahmet", "ahmet2", "pool_dev", "pool_test", "pool_deepseek", "v2", "v3"]
+SETS = ["kullanici1", "kullanici2", "pool_dev", "pool_test", "pool_deepseek", "v2", "v3"]
 
 # Sözlükten bağımsız ikinci denetim: ham malzeme satırı ve tarif adında grubun açık sözcükleri (katlanmış, boşluklu).
 # Sözlük bir satırı eşleyemezse ilk denetim ihlali göremez; bu denetim görür (yanlış alarmlar ayrıca elenir).
@@ -93,12 +93,12 @@ def raw_violations(recs: list[dict], rows: list[dict], texts: dict[str, list[str
 
 
 def load(name: str) -> list[dict]:
-    """Hariç tutma etiketli sorular (Ahmet/havuz setleri SHA doğrulamalı; v2/v3 dondurulmuş dosyadan)."""
+    """Hariç tutma etiketli sorular (kullanıcı/havuz setleri SHA doğrulamalı; v2/v3 dondurulmuş dosyadan)."""
     if name in ("v2", "v3"):
         recs = [json.loads(x) for x in (EVAL_DIR / f"queries_{name}.jsonl").read_text(encoding="utf-8").splitlines()
                 if x.strip()]
     else:
-        recs = load_ahmet(name)[0]
+        recs = load_labeled(name)[0]
     return [r for r in recs if r.get("excluded_canonicals")]
 
 

@@ -2,7 +2,7 @@
 
 Betik `scripts/eval_robustness.py` (tohum 42). Etiketler özgün setlerinkidir. Setler kirli (geliştirme ve düzeltme sırasında görüldü); amaç mutlak değer değil, özgün ile bozulmuş arasındaki **fark**.
 
-## ahmet2 (45 soru)
+## kullanici2 (45 soru)
 
 | bozulma | nDCG@5 | MRR | davranış | yanlış ret | veride olmayanda ret |
 |---|---|---|---|---|---|
@@ -43,12 +43,12 @@ eşleşmesi bulundu (kısa sözcükte harf yer değiştirmesi toleransı); kısa
 
 | set | bozulma | önceki | sonra |
 |---|---|---|---|
-| ahmet2 | harf hatası | 0,392 | 0,385 |
-| ahmet2 | Türkçe karaktersiz | 0,781 | 0,781 |
+| kullanici2 | harf hatası | 0,392 | 0,385 |
+| kullanici2 | Türkçe karaktersiz | 0,781 | 0,781 |
 | pool_dev | harf hatası | 0,464 | 0,458 |
 | pool_dev | Türkçe karaktersiz | 0,744 | 0,744 |
 | pool_test | harf hatası | 0,465 | 0,442 |
 | pool_test | Türkçe karaktersiz | 0,702 | 0,702 |
 
-Özgün sorularda v1 0,850, Ahmet 1–2, pool dev/test ve DeepSeek (kirli) değişmedi; ret, yanlış ret, hariç tutma aynı.
+Özgün sorularda v1 0,850, kullanıcı 1–2, pool dev/test ve DeepSeek (kirli) değişmedi; ret, yanlış ret, hariç tutma aynı.
 DeepSeek'in temiz ölçümü bu hatayı içeren kodla yapılmıştır; ölçülmüş sayılar değiştirilmedi.

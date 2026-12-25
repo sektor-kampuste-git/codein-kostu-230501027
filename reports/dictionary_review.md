@@ -10,21 +10,21 @@ Eşleme sırası: tam eşleşme → hazırlık/durum sözcükleri atılmış tam
 
 tuz, su, karabiber, sıvı yağ, toz şeker, zeytinyağı, kırmızı pul biber
 
-Ahmet kararı (2026-12-07): zeytinyağı ve kırmızı pul biber staple; un, tereyağı ve domates salçası staple değil. Staple yapmak için `is_pantry_staple` sütununu 1 yapın.
+proje kararı (2026-12-07): zeytinyağı ve kırmızı pul biber staple; un, tereyağı ve domates salçası staple değil. Staple yapmak için `is_pantry_staple` sütununu 1 yapın.
 
 ## Onay bekleyen sözlük kararları
 
 - **su**: sıcak/ılık/soğuk su da buraya (sıcaklık sözcükleri atılır)
 - **sıvı yağ**: 'yağ' tek başına buraya
-- **zeytinyağı**: staple: Ahmet kararı (2026-12-07)
-- **süzme yoğurt**: yoğurt eşanlamı değil; kıvamı farklı, Ahmet onaylasın
+- **zeytinyağı**: staple: proje kararı (2026-12-07)
+- **süzme yoğurt**: yoğurt eşanlamı değil; kıvamı farklı, elle onaylansın
 - **peynir**: genel peynir
 - **et**: genel kırmızı et
 - **tavuk**: genel tavuk
 - **domates salçası**: genel 'salça' buraya
 - **biber**: genel taze biber
 - **kırmızı biber**: taze kırmızı biber (toz/pul baharatlar ayrı)
-- **kırmızı pul biber**: staple: Ahmet kararı (2026-12-07)
+- **kırmızı pul biber**: staple: proje kararı (2026-12-07)
 - **soğan**: kuru soğan = soğan
 - **taze soğan**: kuru soğandan ayrı
 - **nane**: taze nane

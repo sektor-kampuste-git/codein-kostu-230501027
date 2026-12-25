@@ -99,17 +99,17 @@ min 227, medyan 1197, ortalama 1261, max 15858
 ### Prenses Tacı Tatlısı  _(Tatlı)_
 
 - **Question:** Prenses Tacı Tatlısı nasıl yapılır?
-- **Materials (15):** Vişne Sosu İçin:2 su bardağı vişne suyu1 paket vanilyalı pudingBeyaz Kat İçin:2,5 su bardağı süt6 yemek kaşığı irmik6 yemek kaşığı toz şeker1 paket vanilyaYarım ya da 1 çay bardağı hindistan ceviziKakaolu Kat İçin:2 su bardağı süt5 yemek kaşığı irmik5 yemek kaşığı toz şeker1 yemek kaşığı kakao3 parça bitter çikolata; 2 su bardağı vişne suyu; 1 paket vanilyalı puding; Beyaz Kat İçin:; 2,5 su bardağı süt; 6 yemek kaşığı irmik; 6 yemek kaşığı toz şeker; 1 paket vanilya; Yarım ya da 1 çay bardağı hindistan cevizi; Kakaolu Kat İçin:; 2 su bardağı süt; 5 yemek kaşığı irmik …
-- **How-to-do:** Prenses Tacı Tatlısının Vişne Sosu İçin;derin bir tencere içine 2 su bardağı vişne suyu dökün. Üzerine 1 paket vanilyalı puding ekleyip, koyu bir kıvam alana kadar pişirin.Biz bu tatlı için tupperware ın kalıbını kullandık. Siz isterseniz silikon bir kek kalıbını da kullanabilirsiniz.Tupperware kalıbının içini ıslatıp, suyunu süzün. Pişen vişne sosunu kalıbın içine dökün. Oda ısısına geldiğinde buzdolabında kısa bir süre donmasını sağlayın.Prenses Tacı Tatlısının Sade İrmikli Kısmı İçin;derin bi …
+- **Materials (15):** Vişne Sosu İçin:2 su bardağı vişne suyu1 paket vanilyalı pudingBeyaz Kat İçin:2,5 su bardağı süt6 … (kısaltıldı)
+- **How-to-do:** Prenses Tacı Tatlısının Vişne Sosu İçin;derin bir tencere içine 2 su bardağı vişne suyu dökün. … (kısaltıldı)
 
 ### Çikolatalı Poğaça  _(Hamur-İşi)_
 
 - **Question:** Çikolatalı Poğaça nasıl yapılır?
-- **Materials (13):** 1 yemek kaşığı dolusu tereyağı (Oda ısısında); 1 su bardağı ılık süt; 1/2 çay bardağı toz şeker; 1 paket instant kuru maya; 1 adet yumurta akı (Sarısı üzerine); 1 çay kaşığı tuz; 1 paket vanilya; 3,5 su bardağı un; İçi İçin:; Kahvaltılık sürülebilir çikolata; Üzeri İçin:; 1 adet yumurta sarısı …
-- **How-to-do:** Çikolatalı poğaça için; derin bir kap içine 1 su bardağı ılık süt, 1 paket instant kuru maya ve yarım çay bardağı toz şeker koyun. Maya eriyene kadar güzelce karıştırın. Tarifte kullandığım su bardağı ölçüsü 200 ml dir. Çay bardağı ölçüsü 110 ml dir.Daha sonra kaba 1 yemek kaşığı dolusu yumuşamış tereyağı, 1 adet yumurta akı (sarısı poğaçaların üzeri için kullanılacak), 1 çay kaşığı tuz ve 1 paket vanilya ekleyin. Malzemeleri eliniz ile güzelce karıştırın. Ardından karışımın üzerine 3 buçuk su b …
+- **Materials (13):** 1 yemek kaşığı dolusu tereyağı (Oda ısısında); 1 su bardağı ılık süt; 1/2 çay bardağı toz şeker; 1 … (kısaltıldı)
+- **How-to-do:** Çikolatalı poğaça için; derin bir kap içine 1 su bardağı ılık süt, 1 paket instant kuru maya ve … (kısaltıldı)
 
 ### Erik Sosu  _(Tatlı)_
 
 - **Question:** Erik Sosu nasıl yapılır?
 - **Materials (3):** 1 kilo kırmızı erik; 1 çay bardağı toz şeker; 2 yemek kaşığı nişasta
-- **How-to-do:** Erik sosu yapımı için; 1 kiloya yakın kırmızı eriğin çekirdeğini çıkartıp, dilimleyin. İsteğe göre mürdüm eriği ya da anjelika eriği kullanabilirsiniz. Tarifte hem tatlı hem de hafif mayhoş olduğu için anjelika eriği kullandık. Dilimlemiş olduğunuz erikleri mutfak robotu içine koyun. Erikleri püre haline gelene kadar robottan iyice geçirin.Daha sonra robottan geçirdiğiniz erik püresini süzgeçten geçirin. Ardından küçük derin bir tencere içine erik püresini koyun. Erik püresinin üzerine 1 çay bar …
+- **How-to-do:** Erik sosu yapımı için; 1 kiloya yakın kırmızı eriğin çekirdeğini çıkartıp, dilimleyin. İsteğe göre … (kısaltıldı)

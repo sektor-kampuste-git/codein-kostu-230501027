@@ -276,7 +276,7 @@ def write_report(parse_v1: dict, results: dict[str, dict], n_tune: int, n_test: 
             "## v2 bağımsız set (tek değerlendirme)",
             "",
             f"SHA-256 doğrulandı: `{v2['sha']}`. Ayrıştırıcı ve ağırlıklar v2'ye bakılmadan ayarlandı; v2 soruları "
-            "düzeltmelerden önce aynı kişi (bu oturum) tarafından yazıldı, bu yüzden tam bağımsız sayılmaz "
+            "düzeltmelerden önce kodu yazan yapay zekâ asistanıyla yazıldı, bu yüzden tam bağımsız sayılmaz "
             "(sorular bilindiği halde v2'ye özgü sözlük/kural eklenmedi).",
             "",
             *comparison_table(v2["results"]),

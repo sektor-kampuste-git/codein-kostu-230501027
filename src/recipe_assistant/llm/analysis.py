@@ -145,6 +145,8 @@ def _absent_turn(parser: QueryParser, message: str, state: ConversationState) ->
         return TurnAnalysis(ParsedQuery(text=message, excluded=list(state.excluded)), "other_recipes", None, "rules",
                             lighter=other == "lighter")
     found = parser.absent(message) if state.last_recipe_ids else None
+    if found is None and state.last_recipe_ids:
+        found = parser.picks(message)  # 'hangisi sütsüz?': yalnızca önerilenler arasından
     refill = found is None and bool(state.last_recipe_ids)
     if refill:
         found = parser.restriction(message)

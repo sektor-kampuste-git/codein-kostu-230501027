@@ -3,7 +3,7 @@
 Sorular (`pool_deepseek.jsonl`, `pool_raw/deepseek.txt`'ten; ds01–ds39) yalnızca etiketleme için okunur; sistem bu
 sorularla ÇALIŞTIRILMAZ. Kabul edilebilir tarifler yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla
 hesaplanır (havuz yarılarıyla aynı şema, `build_pool_dev_labels`). Kod etiketlemeden önce `deepseek-code` git
-etiketiyle donduruldu. Etiketleri Ahmet incelemedi; ölçüme geçme izni verdi.
+etiketiyle donduruldu. Etiketleri proje sahibi incelemedi; ölçüme geçme izni verdi.
 Çalıştırma: $env:PYTHONPATH="src;scripts"; .venv\\Scripts\\python.exe scripts\\build_pool_deepseek_labels.py
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-from build_ahmet_labels import by_category
+from build_kullanici1_labels import by_category
 from build_eval_queries_v2 import Rules
 from build_pool_dev_labels import CATEGORIES, MEAT, SUGAR, write_review
 from recipe_assistant.config import EVAL_DIR, REPORTS_DIR
@@ -24,7 +24,7 @@ OUT = EVAL_DIR / "pool_deepseek_labels.jsonl"
 REVIEW = REPORTS_DIR / "pool_deepseek_review.md"
 INTRO = ("Sorular `data/eval/pool_deepseek.jsonl` (39; `pool_raw/deepseek.txt`, 511a589). **Son kontrol seti:** sistem bu "
          "sorularla çalıştırılmadan etiketlendi; kod etiketlemeden önce `deepseek-code` (ac766d8) ile donduruldu. "
-         "**Etiketleri Ahmet incelemedi**; Ahmet onay beklemeden ölçüme geçme izni verdi. Belirsiz kararlar aşağıda "
+         "**Etiketleri proje sahibi incelemedi**; proje sahibi onay beklemeden ölçüme geçme izni verdi. Belirsiz kararlar aşağıda "
          "ölçümden önce yazıldı ve sonuç görüldükten sonra değiştirilmeyecek. Kabul listeleri yalnızca veritabanında "
          "başlık / zorunlu malzeme / kategori kuralıyla hesaplandı (havuz yarılarıyla aynı şema). **Not:** bazı sorular "
          "önceki havuzdaki kalıplara benziyor (karnıyarık kızartmadan, makarna sosu, mantı hamuru, glutensiz); bu "
@@ -139,7 +139,7 @@ def main() -> None:
         L = labels(R)
     assert {q["id"] for q in qs} == set(L), ({q["id"] for q in qs} ^ set(L))
     OUT.write_bytes(("\n".join(json.dumps(L[q["id"]], ensure_ascii=False) for q in qs) + "\n").encode("utf-8"))
-    write_review(qs, L, R.titles, REVIEW, "# DeepSeek son kontrol seti — kör etiket önerisi (Ahmet incelemedi)", INTRO)
+    write_review(qs, L, R.titles, REVIEW, "# DeepSeek son kontrol seti — kör etiket önerisi (proje sahibi incelemedi)", INTRO)
     print(Counter(x["expected_behavior"] for x in L.values()))
     print({k: len(v["acceptable_recipe_ids"]) for k, v in L.items() if v["expected_behavior"] == "answer"})
 

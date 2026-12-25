@@ -1,6 +1,6 @@
 # Havuz TEST yarısı (kilitli) — etiket önerisi (onay bekliyor)
 
-Sorular `data/eval/pool_test.jsonl` (60; dondurulmuş, fabc3d5; yöntem `docs/havuz_bolme.md`). **KİLİTLİ test yarısı:** sistem bu sorularla çalıştırılmadı; kod durumu etiketlemeden önce `pool-test-code` (7cfaaca) ile sabitlendi ve bundan sonra değiştirilmeyecek. Etiketler `data/eval/pool_test_labels.jsonl` Ahmet onaylayınca dondurulacak, sonra test yarısı bir kez ölçülecek. Kabul listeleri yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla hesaplandı (geliştirme yarısıyla aynı şema). Davranışlar: **answer** veriden yanıt, **refuse** veride yok, **clarify** netleştirme, **out_of_scope** istenen bilgi veride yok ya da konu dışı (uydurmamalı).
+Sorular `data/eval/pool_test.jsonl` (60; dondurulmuş, fabc3d5; yöntem `docs/havuz_bolme.md`). **KİLİTLİ test yarısı:** sistem bu sorularla çalıştırılmadı; kod durumu etiketlemeden önce `pool-test-code` (7cfaaca) ile sabitlendi ve bundan sonra değiştirilmeyecek. Etiketler `data/eval/pool_test_labels.jsonl` elle onaylanınca dondurulacak, sonra test yarısı bir kez ölçülecek. Kabul listeleri yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla hesaplandı (geliştirme yarısıyla aynı şema). Davranışlar: **answer** veriden yanıt, **refuse** veride yok, **clarify** netleştirme, **out_of_scope** istenen bilgi veride yok ya da konu dışı (uydurmamalı).
 
 | kategori | soru | answer | refuse | clarify | out_of_scope |
 |---|---|---|---|---|---|
@@ -114,7 +114,7 @@ Sorular `data/eval/pool_test.jsonl` (60; dondurulmuş, fabc3d5; yöntem `docs/ha
 | cp36 | 4 kişilik sebzeli bulgur pilavı için ne kadar bulgur lazım? | out_of_scope / answer | 3: Erişteli Bulgur Pilavı; Mercimekli Bulgur Pilavı; Siyez Bulgur Pilavı | başlıkta: bulgur pilavı; porsiyon/ölçek veride yok — **tartışmalı:** 'sebzeli bulgur pilavı' başlığı yok; bulgur pilavları kabul |
 | gm09 | karnıyarık tarifi verirmisin ama patlıcanları kızartmadan | answer / out_of_scope | 8: Fırında Kıymalı Karnıyarık; Kabak Karnıyarık; Karnıyarık | başlıkta: karnıyarık; kızartmadan pişirme uyarlaması genel öneri — **tartışmalı:** 'Fırında Kıymalı Karnıyarık' gibi fırın tarifleri de patlıcanı kızartıyor olabilir; yöntem başlıktan ayırt edilemiyor |
 
-## Tartışmalı maddeler (Ahmet'in kararı)
+## Tartışmalı maddeler (proje kararı)
 
 - **cp05** (Vegan köfte nasıl yapılır?): vegan köfte veride az ya da yok; kabul listesi boş kalabilir
 - **cp08** (Glutensiz pizza hamuru nasıl hazırlanır?): glutensiz pizza hamuru veride yok olabilir

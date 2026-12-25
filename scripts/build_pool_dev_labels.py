@@ -2,8 +2,8 @@
 
 Sorular (`pool_dev.jsonl`, dondurulmuş) yalnızca okunur; sistem bu sorularla çalıştırılmadan etiketlenir. Kabul
 edilebilir tarifler arama sistemiyle değil, yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla
-hesaplanır (`build_eval_queries_v2.Rules`; ahmet2 ile aynı şema ve kurallar). Davranışlar: answer, refuse, clarify,
-out_of_scope. Havuzda kategori olmadığı için her soruya bir rapor kategorisi verilir. Etiketler Ahmet onaylayınca
+hesaplanır (`build_eval_queries_v2.Rules`; kullanici2 ile aynı şema ve kurallar). Davranışlar: answer, refuse, clarify,
+out_of_scope. Havuzda kategori olmadığı için her soruya bir rapor kategorisi verilir. Etiketler proje sahibi onaylayınca
 dondurulur. Test yarısı (`pool_test.jsonl`) KİLİTLİ: bu betik onu okumaz.
 Çalıştırma: $env:PYTHONPATH="src;scripts"; .venv\\Scripts\\python.exe scripts\\build_pool_dev_labels.py
 """
@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-from build_ahmet_labels import by_category
+from build_kullanici1_labels import by_category
 from build_eval_queries_v2 import Rules
 from recipe_assistant.config import EVAL_DIR, REPORTS_DIR
 from recipe_assistant.db import connect
@@ -29,7 +29,7 @@ CATEGORIES = {1: "Elimdeki malzemeler", 2: "Yemek adıyla tarif", 3: "Veride olm
 
 
 def labels(R: Rules) -> dict[str, dict]:
-    """id -> etiket (ahmet2 şeması + rapor kategorisi)."""
+    """id -> etiket (kullanici2 şeması + rapor kategorisi)."""
     def T(*words: str) -> list[str]:  # başlığında tüm sözcükler geçen tarifler
         """Başlığında verilen bütün sözcükler geçen tarif kimlikleri."""
         return [r for r, t in R.titles.items() if all(w in tr_lower(t) for w in words)]
@@ -49,7 +49,7 @@ def labels(R: Rules) -> dict[str, dict]:
                   "excluded_canonicals": excl or [], "acceptable_recipe_ids": R.keep(ids or [], excl or []),
                   "rationale": rule, "out_of_scope": scope, "ambiguous": ambiguous}
 
-    cov = lambda h, m=2: R.cover(h, 0, 3, m)  # noqa: E731  (ahmet setleriyle aynı: 0–3 eksik, en az 2 eşleşme)
+    cov = lambda h, m=2: R.cover(h, 0, 3, m)  # noqa: E731  (kullanıcı setleriyle aynı: 0–3 eksik, en az 2 eşleşme)
     dairy = by_category("süt ürünü") + ["tereyağı"]
     animal = by_category(*MEAT)
     kek = [r for r in word("kek") + word("keki") if r in R.by_cat(["Kek-Pasta-Kurabiye"])]
@@ -149,15 +149,15 @@ def labels(R: Rules) -> dict[str, dict]:
 
 
 DEV_INTRO = ("Sorular `data/eval/pool_dev.jsonl` (60; dondurulmuş, fabc3d5; yöntem `docs/havuz_bolme.md`). Etiketler "
-             "`data/eval/pool_dev_labels.jsonl` Ahmet onaylayınca dondurulacak. Sistem bu sorularla çalıştırılmadı; kabul "
-             "listeleri yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla hesaplandı (ahmet2 ile aynı "
+             "`data/eval/pool_dev_labels.jsonl` proje sahibi onaylayınca dondurulacak. Sistem bu sorularla çalıştırılmadı; kabul "
+             "listeleri yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla hesaplandı (kullanici2 ile aynı "
              "şema). Davranışlar: **answer** veriden yanıt, **refuse** veride yok, **clarify** netleştirme, "
              "**out_of_scope** istenen bilgi veride yok ya da konu dışı (uydurmamalı). Test yarısı kilitli; okunmadı.")
 
 
 def write_review(qs: list[dict], L: dict[str, dict], titles: dict[str, str], path=REVIEW,
                  heading: str = "# Havuz geliştirme yarısı — etiket önerisi (onay bekliyor)", intro: str = DEV_INTRO) -> None:
-    """Ahmet'in onayı için kategori bazında gözden geçirme raporu ve tartışmalı maddeler (test yarısı da kullanır)."""
+    """Proje sahibinin onayı için kategori bazında gözden geçirme raporu ve tartışmalı maddeler (test yarısı da kullanır)."""
     out = [heading, "", intro,
            "", "| kategori | soru | answer | refuse | clarify | out_of_scope |", "|---|---|---|---|---|---|"]
     by_id = {q["id"]: q for q in qs}
@@ -182,7 +182,7 @@ def write_review(qs: list[dict], L: dict[str, dict], titles: dict[str, str], pat
             note = lab["rationale"] + (f" — **tartışmalı:** {lab['ambiguous']}" if lab["ambiguous"] else "")
             out.append(f"| {qid} | {' → '.join(by_id[qid]['messages'])} | {' / '.join(lab['accepted_behaviors'])} | "
                        f"{len(ids)}{': ' + ex if ex else ''} | {note} |")
-    out += ["", "## Tartışmalı maddeler (Ahmet'in kararı)", ""]
+    out += ["", "## Tartışmalı maddeler (proje kararı)", ""]
     out += [f"- **{qid}** ({' → '.join(by_id[qid]['messages'])}): {L[qid]['ambiguous']}"
             for qid in sorted(L) if L[qid]["ambiguous"]]
     out += [f"- **{qid}**: kabul edilen tarif listesi boş; beklenen davranış {L[qid]['expected_behavior']}"

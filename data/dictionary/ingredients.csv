@@ -4,7 +4,7 @@ su,temel,1,0,,içme suyu|çeşme suyu|kaynamış su,sıcak/ılık/soğuk su da b
 karabiber,baharat,1,0,,kara biber|tane karabiber|çekilmiş karabiber|toz karabiber,
 sıvı yağ,yağ,1,0,,sıvıyağ|sıvı yağı|sıvıyağı|ayçiçek yağı|ayçiçeği yağı|mısırözü yağı|kızartmalık yağ|yağ,'yağ' tek başına buraya
 toz şeker,şeker,1,0,,şeker|tozşeker|kristal şeker|beyaz şeker|seker,
-zeytinyağı,yağ,1,0,,zeytin yağı|zeytinyağ|sızma zeytinyağı|natürel sızma zeytinyağı|zeyinyağı,staple: Ahmet kararı (2026-12-07)
+zeytinyağı,yağ,1,0,,zeytin yağı|zeytinyağ|sızma zeytinyağı|natürel sızma zeytinyağı|zeyinyağı,staple: proje kararı (2026-12-07)
 tereyağı,yağ,0,0,,tereyağ|tere yağı|sade yağ|tereyağ parçaları,
 margarin,yağ,0,0,,,
 iç yağ,yağ,0,0,,kuyruk yağı,
@@ -44,7 +44,7 @@ yumurta akı,yumurta,0,0,yumurta,yumurta beyazı|yumurtanın akı,
 süt,süt ürünü,0,0,,inek sütü|tam yağlı süt|sütü,
 süt tozu,süt ürünü,0,0,,,
 yoğurt,süt ürünü,0,0,,katı yoğurt|sulu yoğurt|ev yoğurdu,
-süzme yoğurt,süt ürünü,0,0,,,"yoğurt eşanlamı değil; kıvamı farklı, Ahmet onaylasın"
+süzme yoğurt,süt ürünü,0,0,,,"yoğurt eşanlamı değil; kıvamı farklı, proje kararı bekliyor"
 sarımsaklı yoğurt,süt ürünü,0,0,,,
 krema,süt ürünü,0,0,,sıvı krema|süt kreması|krema şanti,
 krem şanti,süt ürünü,0,0,,krem şanti tozu|toz krem şanti|toz kremşanti|kremşanti|kakaolu krem şanti tozu,
@@ -95,7 +95,7 @@ domates püresi,salça,0,0,,hazır domates püresi,
 biber,sebze,0,0,,,genel taze biber
 yeşil biber,sebze,0,0,biber,yeşil sivri biber|sivri biber|çarliston biber|çerliston biber|kıl biber|dolmalık biber|yeşil dolmalık biber|yeşil biberler,
 kırmızı biber,sebze,0,0,biber,kırmızı kapya biber|kapya biber|kırmızı dolmalık biber|közlenmiş kırmızı kapya biber|kırmızı biberler|kapya|acı kırmızı biber|kırmızı acı biber,taze kırmızı biber (toz/pul baharatlar ayrı)
-kırmızı pul biber,baharat,1,0,,pul biber|pulbiber|kırmızı pulbiber|kırmzı pul biber|acı pul biber|acı pulbiber|isot|urfa biberi,staple: Ahmet kararı (2026-12-07)
+kırmızı pul biber,baharat,1,0,,pul biber|pulbiber|kırmızı pulbiber|kırmzı pul biber|acı pul biber|acı pulbiber|isot|urfa biberi,staple: proje kararı (2026-12-07)
 kırmızı toz biber,baharat,0,0,,toz kırmızı biber|toz biber|acı kırmızı toz biber|tatlı toz biber|paprika,
 kurutulmuş biber,baharat,0,0,,kurutulmuş acı biber|kuru biber|dolmalık kuru biber,
 soğan,sebze,0,0,,kuru soğan|kuru soğanlar|soğanı|soğanlar,kuru soğan = soğan
@@ -255,7 +255,7 @@ kek kalıbı,gereç,0,1,,kalıp,gereç: eksik malzeme sayılmaz
 kavanoz,gereç,0,1,,cam kavanoz,gereç: eksik malzeme sayılmaz
 çatal,gereç,0,1,,,gereç: eksik malzeme sayılmaz
 sebze soyacağı,gereç,0,1,,,gereç: eksik malzeme sayılmaz
-kemik,et,0,0,,dana kemik|dana kemiği|ilikli dana kemiği|ilikli kemik,"et suyu için kemik; 'et' grubunda (Ahmet kararı, 2026-12-23)"
+kemik,et,0,0,,dana kemik|dana kemiği|ilikli dana kemiği|ilikli kemik,"et suyu için kemik; 'et' grubunda (proje kararı, 2026-12-23)"
 kuzu gömleği,et,0,0,,,hayvansal iç zar; 'et' grubunda
 jambon,şarküteri,0,0,,hindi jambon|hindi jambonu,
 lüfer,balık,0,0,,lüfer balığı,

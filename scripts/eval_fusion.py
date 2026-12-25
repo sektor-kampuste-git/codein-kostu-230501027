@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from eval_llm import ALL_CANONICALS_SQL, RUNS, _f, connect, load_ahmet, metrics
+from eval_llm import ALL_CANONICALS_SQL, RUNS, _f, connect, load_labeled, metrics
 from recipe_assistant.config import REPORTS_DIR
 
 PAIRS = {"pool_dev": ("pool_dev_fuse_rules", "pool_dev_fuse_qwen_qwen3.8-27b"),
@@ -42,7 +42,7 @@ def main() -> None:
            "ile birleştirildi; yanıt türü LLM'li hattan. w = LLM listesinin ağırlığı (1 = yalnız LLM, 0 = yalnız kural). "
            "Setler kirli; ayar pool_dev'de, kontrol DeepSeek'te.", ""]
     for st, (rname, lname) in PAIRS.items():
-        recs, _ = load_ahmet(st)
+        recs, _ = load_labeled(st)
         R, L = rows(rname), rows(lname)
         recs = [r for r in recs if r["id"] in R and r["id"] in L]  # LLM'li ölçüm yarım kaldıysa yalnız biten sorular
         out += [f"## {st} ({len(recs)} soru)", "", "| w | nDCG@5 | MRR | yanlış ret | veride olmayanda ret | hariç tutma ihlali |",

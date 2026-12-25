@@ -1,4 +1,4 @@
--- Faz 1: tarif çekirdek şeması. Embedding tabloları Faz 2'de (model seçimine bağlı).
+-- Tarif çekirdek şeması. Embedding tabloları ayrı bir dosyada (model seçimine bağlı).
 -- Idempotent: tekrar çalıştırılabilir.
 CREATE EXTENSION IF NOT EXISTS vector;
 

@@ -1,17 +1,17 @@
 # DeepSeek son kontrol seti — bağımsız, tek ölçüm
 
-**Durum: bağımsız, tek ölçüm (2026-12-22).** 39 soru, Ahmet'in DeepSeek'ten topladığı; sistem bu sorularla hiç
+**Durum: bağımsız, tek ölçüm (2026-12-22).** 39 soru, kullanıcının DeepSeek'ten topladığı; sistem bu sorularla hiç
 çalıştırılmadan etiketlendi. Kod etiketlemeden önce `deepseek-code` (ac766d8) ile donduruldu, ölçüm bu kodla yapıldı.
 Sonuçlara göre ayar yapılmadı.
 
 - **Etiketler:** veritabanı kurallarıyla önerildi ve ölçümden önce donduruldu (aeda15c,
-  `data/eval/pool_deepseek_labels.jsonl`); Ahmet onay beklemeden ölçüme geçme izni verdi. Tartışmalı 13 madde ölçümden
-  önce `reports/pool_deepseek_review.md`'de yazıldı. Ölçüm Ahmet incelemesinden önce yapıldı; aşağıdaki ana sonuç bu
+  `data/eval/pool_deepseek_labels.jsonl`); onay beklemeden ölçüme geçme izni verdi. Tartışmalı 13 madde ölçümden
+  önce `reports/pool_deepseek_review.md`'de yazıldı. Ölçüm elle incelemeden önce yapıldı; aşağıdaki ana sonuç bu
   özgün etiketlerle.
-- **Ahmet incelemesi sonrası (etiket sonuç görüldükten sonra değişti; 2026-12-23):** Ahmet 39 etiketin tamamını değil, 13 tartışmalı etiketi inceledi; yalnızca ds03 değişti, 12'si aynen kaldı. Temiz koşuların kayıtlı yanıtlarıyla yeniden puanlandı (sistem yeniden çalıştırılmadı): LLM'siz nDCG@5 0,541 / davranış %97,4, LLM'li 0,620 / %100, hariç tutma ihlali 5/40 / 8/51 sonuç (ölçüt %0,6 / %0,9, payda tarif × dışlanan malzeme çifti) — hiçbir ölçüt değişmedi (ds03 nDCG'ye girmiyor; iki koşuda da sistem 'hangi tarif?' diye sordu, kart göstermedi). nDCG/MRR'ye giren soru 26/39.
+- **Elle inceleme sonrası (etiket sonuç görüldükten sonra değişti; 2026-12-23):** kullanıcı 39 etiketin tamamını değil, 13 tartışmalı etiketi inceledi; yalnızca ds03 değişti, 12'si aynen kaldı. Temiz koşuların kayıtlı yanıtlarıyla yeniden puanlandı (sistem yeniden çalıştırılmadı): LLM'siz nDCG@5 0,541 / davranış %97,4, LLM'li 0,620 / %100, hariç tutma ihlali 5/40 / 8/51 sonuç (ölçüt %0,6 / %0,9, payda tarif × dışlanan malzeme çifti) — hiçbir ölçüt değişmedi (ds03 nDCG'ye girmiyor; iki koşuda da sistem 'hangi tarif?' diye sordu, kart göstermedi). nDCG/MRR'ye giren soru 26/39.
 - **Benzer kalıp notu:** bazı sorular önceki havuzda düzeltme yapılan kalıplara benziyor (karnıyarık kızartmadan,
   makarna sosu, mantı hamuru, glutensiz ekmek / makarna). Bu sorulardaki sonuç tam bağımsız sayılmamalı.
-- Komut: `scripts/eval_llm.py --ahmet qwen/qwen3.8-27b --set pool_deepseek`. Tablo: `reports/pool_deepseek_eval_table.md`.
+- Komut: `scripts/eval_llm.py --labeled qwen/qwen3.8-27b --set pool_deepseek`. Tablo: `reports/pool_deepseek_eval_table.md`.
   LLM'li ölçüm tek anahtarla, tek seferde bitti (39/39).
 - Set küçük: oranların yanında soru sayısı verildi.
 
@@ -34,12 +34,12 @@ Sonuçlara göre ayar yapılmadı.
 
 | set | durum | LLM'siz | LLM'li | davranış LLM'siz / LLM'li |
 |---|---|---|---|---|
-| Ahmet 2 (45) | bağımsız (c89ca89) | 0,461 | 0,635 | %86,7 / %93,3 |
+| kullanıcı 2 (45) | bağımsız (c89ca89) | 0,461 | 0,635 | %86,7 / %93,3 |
 | Havuz test (60) | bağımsız (3402c42) | 0,578 | 0,544 | %98,3 / %100 |
 | **DeepSeek (39)** | **bağımsız (bu ölçüm)** | **0,541** | **0,620** | **%97,4 / %100** |
 
 Davranış üç bağımsız sette de güçlü (LLM'li %93–100; uydurma yok, veride olmayan yemeklerin hepsi reddedildi).
-Getirme orta düzeyde (0,54–0,64). LLM'in getirmeye katkısı setten sete değişiyor: Ahmet 2 ve DeepSeek'te belirgin,
+Getirme orta düzeyde (0,54–0,64). LLM'in getirmeye katkısı setten sete değişiyor: kullanıcı 2 ve DeepSeek'te belirgin,
 havuz testinde yok.
 
 ## Gözlenen hatalar (düzeltme yapılmadı)
@@ -74,7 +74,7 @@ sayılar değiştirilmedi.
    başlık arama sözcüğü olmaz.
 2. `dish_recipe` hariç tutulan malzemeyi içeren tarifi seçmez (getiricilerin ortak süzgeci `FILTER_SQL`).
 
-Kontroller: 506 test; v1 0,850; Ahmet 1 / Ahmet 2 / pool_dev / pool_test LLM'siz nDCG@5, ret ve yanlış ret değişmedi.
+Kontroller: 506 test; v1 0,850; kullanıcı 1 / kullanıcı 2 / pool_dev / pool_test LLM'siz nDCG@5, ret ve yanlış ret değişmedi.
 
 | DeepSeek, LLM'siz | ilk ölçüm (bağımsız) | düzeltme sonrası (**kirli / iyimser**) |
 |---|---|---|
@@ -93,4 +93,4 @@ Tablo: `reports/pool_deepseek_eval_table_excl.md`.
 **LLM'siz hatta gereksiz netleştirme (2026-12-22; kirli):** "X nasıl pişirilir / açılır" ve yalnız mutfak adı verilen
 "X mutfağından … yemek" kalıpları yemek isteği sayılır (X bir başlıkta geçiyorsa aranır); "X mutfağından Y tarifi"nde
 ad Y'dir (mutfak adı yemek sanılmaz; Y veride yoksa ret korunur). DeepSeek LLM'siz: nDCG@5 0,562 → 0,629, yanlış ret
-3/17 → 0/17, davranış 38/39 (değişmedi). Öteki setler (v1, Ahmet 1–2, pool dev/test) değişmedi. 512 test.
+3/17 → 0/17, davranış 38/39 (değişmedi). Öteki setler (v1, kullanıcı 1–2, pool dev/test) değişmedi. 512 test.

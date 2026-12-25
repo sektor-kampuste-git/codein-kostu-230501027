@@ -1,6 +1,6 @@
 # Havuz geliştirme yarısı — etiket önerisi (onay bekliyor)
 
-Sorular `data/eval/pool_dev.jsonl` (60; dondurulmuş, fabc3d5; yöntem `docs/havuz_bolme.md`). Etiketler `data/eval/pool_dev_labels.jsonl` Ahmet onaylayınca dondurulacak. Sistem bu sorularla çalıştırılmadı; kabul listeleri yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla hesaplandı (ahmet2 ile aynı şema). Davranışlar: **answer** veriden yanıt, **refuse** veride yok, **clarify** netleştirme, **out_of_scope** istenen bilgi veride yok ya da konu dışı (uydurmamalı). Test yarısı kilitli; okunmadı.
+Sorular `data/eval/pool_dev.jsonl` (60; dondurulmuş, fabc3d5; yöntem `docs/havuz_bolme.md`). Etiketler `data/eval/pool_dev_labels.jsonl` elle onaylanınca dondurulacak. Sistem bu sorularla çalıştırılmadı; kabul listeleri yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla hesaplandı (kullanici2 ile aynı şema). Davranışlar: **answer** veriden yanıt, **refuse** veride yok, **clarify** netleştirme, **out_of_scope** istenen bilgi veride yok ya da konu dışı (uydurmamalı). Test yarısı kilitli; okunmadı.
 
 | kategori | soru | answer | refuse | clarify | out_of_scope |
 |---|---|---|---|---|---|
@@ -120,7 +120,7 @@ Sorular `data/eval/pool_dev.jsonl` (60; dondurulmuş, fabc3d5; yöntem `docs/hav
 | gm19 | kısır tarifi ama salçası az olsun | answer / out_of_scope | 9: Antakya Usulü Kısır; Cevizli Kısır; Elazığ Usulü Kısır | başlıkta: kısır; salça miktarı uyarlaması genel öneri |
 | gp29 | Tarifteki tereyağı yerine zeytinyağı kullansam olur mu? | clarify | 0 | bağlamsız 'tarifteki tereyağı' ikamesi: hangi tarif olduğunu sormalı |
 
-## Tartışmalı maddeler (Ahmet'in kararı)
+## Tartışmalı maddeler (proje kararı)
 
 - **cp07** (Evde un yok ama kek yapmak istiyorum, mümkün mü?): 'un yok' eksik malzemedir, tercih değil; unsuz kek veride az
 - **cp13** (Süt kullanmadan pankek yapabilir miyim?): sütsüz pankek veride yok; 'Sütsüz Krep' yakın tarif olarak kabul listesinde

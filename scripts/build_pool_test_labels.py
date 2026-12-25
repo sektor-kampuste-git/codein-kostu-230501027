@@ -3,7 +3,7 @@
 Sorular (`pool_test.jsonl`, dondurulmuş) yalnızca etiketleme için okunur; sistem bu sorularla ÇALIŞTIRILMAZ. Kabul
 edilebilir tarifler yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla hesaplanır (geliştirme
 yarısıyla aynı şema ve kurallar, `build_pool_dev_labels`). Kod durumu etiketlemeden önce `pool-test-code` git
-etiketiyle sabitlendi; etiketlemeden sonra koda değişiklik yapılmaz. Etiketler Ahmet onaylayınca dondurulur ve test
+etiketiyle sabitlendi; etiketlemeden sonra koda değişiklik yapılmaz. Etiketler proje sahibi onaylayınca dondurulur ve test
 yarısı bir kez ölçülür.
 Çalıştırma: $env:PYTHONPATH="src;scripts"; .venv\\Scripts\\python.exe scripts\\build_pool_test_labels.py
 """
@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-from build_ahmet_labels import by_category
+from build_kullanici1_labels import by_category
 from build_eval_queries_v2 import Rules
 from build_pool_dev_labels import CATEGORIES, MEAT, SUGAR, write_review
 from recipe_assistant.config import EVAL_DIR, REPORTS_DIR
@@ -25,7 +25,7 @@ OUT = EVAL_DIR / "pool_test_labels.jsonl"
 REVIEW = REPORTS_DIR / "pool_test_review.md"
 INTRO = ("Sorular `data/eval/pool_test.jsonl` (60; dondurulmuş, fabc3d5; yöntem `docs/havuz_bolme.md`). **KİLİTLİ test "
          "yarısı:** sistem bu sorularla çalıştırılmadı; kod durumu etiketlemeden önce `pool-test-code` (7cfaaca) ile "
-         "sabitlendi ve bundan sonra değiştirilmeyecek. Etiketler `data/eval/pool_test_labels.jsonl` Ahmet onaylayınca "
+         "sabitlendi ve bundan sonra değiştirilmeyecek. Etiketler `data/eval/pool_test_labels.jsonl` proje sahibi onaylayınca "
          "dondurulacak, sonra test yarısı bir kez ölçülecek. Kabul listeleri yalnızca veritabanında başlık / zorunlu "
          "malzeme / kategori kuralıyla hesaplandı (geliştirme yarısıyla aynı şema). Davranışlar: **answer** veriden "
          "yanıt, **refuse** veride yok, **clarify** netleştirme, **out_of_scope** istenen bilgi veride yok ya da konu "

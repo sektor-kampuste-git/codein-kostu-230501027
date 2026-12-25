@@ -1,0 +1,43 @@
+# Testler ağ, API anahtarı ve GPU istemez. Tarif verisi depoda olmadığından ona bağlı birkaç test atlanır.
+name: testler
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: pgvector/pgvector:0.8.2-pg17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: yalnizca-ci
+          POSTGRES_DB: recipes
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U ci -d recipes" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ci
+      POSTGRES_PASSWORD: yalnizca-ci
+      POSTGRES_DB: recipes
+      PYTHONPATH: src
+      HF_HUB_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      # torch'un CPU sürümü yeter; önce kurulursa requirements.txt CUDA sürümünü indirmez
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch==2.13.0
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Değerlendirme (veri ve LLM istemeyen kısım)
+        run: python scripts/run_evals.py --offline
+        env:
+          PYTHONPATH: src:scripts

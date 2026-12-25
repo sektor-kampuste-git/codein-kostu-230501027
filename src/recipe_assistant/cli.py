@@ -30,7 +30,7 @@ def main() -> None:
     if not args.no_llm:
         try:
             llm = make_client()
-        except (RuntimeError, NotImplementedError) as e:
+        except RuntimeError as e:
             print(f"LLM kullanılamıyor ({e}); LLM'siz devam ediliyor.")
     with connect() as conn:
         bot = build_assistant(conn, LLMAnalyzer(llm, parser) if llm else RuleAnalyzer(parser),

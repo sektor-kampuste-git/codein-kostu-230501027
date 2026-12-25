@@ -1,0 +1,60 @@
+{"id": "cp01", "source": "copilot", "messages": ["Evde patates, yumurta ve biraz peynir var ne yapabilirim?"]}
+{"id": "cp05", "source": "copilot", "messages": ["Vegan köfte nasıl yapılır?"]}
+{"id": "cp06", "source": "copilot", "messages": ["Tavuk sote tarifi lazım acil"]}
+{"id": "cp08", "source": "copilot", "messages": ["Glutensiz pizza hamuru nasıl hazırlanır?"]}
+{"id": "cp09", "source": "copilot", "messages": ["2 kişilik karnıyarık tarifi verir misin?"]}
+{"id": "cp10", "source": "copilot", "messages": ["Dolapta kabak havuç yoğurt var bunlarla ne yapılır?"]}
+{"id": "cp11", "source": "copilot", "messages": ["Kolay bi tatlı öner"]}
+{"id": "cp14", "source": "copilot", "messages": ["Bugün hafif bişeyler yemek istiyorum önerin var mı?"]}
+{"id": "cp18", "source": "copilot", "messages": ["Diyetteyim, 400 kaloriyi geçmeyen bir akşam yemeği önerir misin?"]}
+{"id": "cp19", "source": "copilot", "messages": ["Kuru fasulye nasıl pişirilir?", "Düdüklü tencerem yok, normal tencerede kaç saat sürer?"]}
+{"id": "cp20", "source": "copilot", "messages": ["Mantı yapmak istiyorum ama hamur açmayı bilmiyorum, kolay yolu var mı?"]}
+{"id": "cp21", "source": "copilot", "messages": ["Çok pratik bi kahvaltılık söyle"]}
+{"id": "cp23", "source": "copilot", "messages": ["Yumurtaya alerjim var, yumurtasız brownie tarifi verir misin?"]}
+{"id": "cp24", "source": "copilot", "messages": ["Dünden kalan pilavı nasıl değerlendirebilirim?"]}
+{"id": "cp28", "source": "copilot", "messages": ["Şekersiz kurabiye yapmak istiyorum, hurmayla tatlandırabilir miyim?"]}
+{"id": "cp34", "source": "copilot", "messages": ["Laktoz intoleransım var, süt ürünü içermeyen bir tatlı önerir misin?"]}
+{"id": "cp36", "source": "copilot", "messages": ["4 kişilik sebzeli bulgur pilavı için ne kadar bulgur lazım?"]}
+{"id": "cp37", "source": "copilot", "messages": ["Balık sevmiyorum ama omega-3 açısından zengin yemekler önerir misin?"]}
+{"id": "cp38", "source": "copilot", "messages": ["Evde nohut var", "Haşlanmış değil, ıslatmadan pişirebilir miyim?", "Düdüklüde ne kadar sürer?"]}
+{"id": "cp39", "source": "copilot", "messages": ["Telefonumun şarjı çok hızlı bitiyor, ne yapmalıyım?"]}
+{"id": "gm02", "source": "gemini", "messages": ["mercimek çorbası tarifi"]}
+{"id": "gm08", "source": "gemini", "messages": ["tavuk göğsü, krema, mantar var bunlarla ne çıkar"]}
+{"id": "gm09", "source": "gemini", "messages": ["karnıyarık tarifi verirmisin ama patlıcanları kızartmadan"]}
+{"id": "gm10", "source": "gemini", "messages": ["glutensiz ekmek tarifi"]}
+{"id": "gm12", "source": "gemini", "messages": ["lazanya nasıl yapılır"]}
+{"id": "gm13", "source": "gemini", "messages": ["soğan sevmiyorum soğansız menemen olur mu"]}
+{"id": "gm14", "source": "gemini", "messages": ["ketojenik kahvaltı önerisi"]}
+{"id": "gm15", "source": "gemini", "messages": ["meksika usulü taco tarifi"]}
+{"id": "gm16", "source": "gemini", "messages": ["şöyle hafif bişeyler yemek istiyorum"]}
+{"id": "gm17", "source": "gemini", "messages": ["bu akşam galatasaray maçı saat kaçta"]}
+{"id": "gm22", "source": "gemini", "messages": ["misafir gelecek akşam ne yapsam", "6 kişilik olacak", "etli bir ana yemek olsun ama fırında pişsin"]}
+{"id": "gm24", "source": "gemini", "messages": ["profiterol hamuru nasıl yapılır"]}
+{"id": "gm25", "source": "gemini", "messages": ["sarımsaksız cacık olur mu ya"]}
+{"id": "gm26", "source": "gemini", "messages": ["laktozsuz sütlaç tarifi"]}
+{"id": "gm27", "source": "gemini", "messages": ["pad thai tarifi verebilir misin"]}
+{"id": "gm30", "source": "gemini", "messages": ["elimde 2 muz var kararmış bunlarla ne yapılır"]}
+{"id": "gm32", "source": "gemini", "messages": ["ceviz alerjim var cevizsiz baklava nasıl olur"]}
+{"id": "gm34", "source": "gemini", "messages": ["italyan usulü risotto nasıl yapılır"]}
+{"id": "gm37", "source": "gemini", "messages": ["kalori hesabı yapıyorum 300 kalorilik öğle yemeği"]}
+{"id": "gm38", "source": "gemini", "messages": ["dolar bugün kaç tl oldu"]}
+{"id": "gp01", "source": "chatgpt", "messages": ["Evde karnabahar, kaşar peyniri ve süt var, bunlarla güzel bir yemek çıkar mı?"]}
+{"id": "gp03", "source": "chatgpt", "messages": ["ya bişey sorcam evde ıspanak var ama hiç bi fikrim yok ne yapsam"]}
+{"id": "gp04", "source": "chatgpt", "messages": ["Et kullanmadan doyurucu bir akşam yemeği önerir misin?"]}
+{"id": "gp06", "source": "chatgpt", "messages": ["İtalyan usulü risotto nasıl yapılır, pirinç olarak ne kullanmalıyım?"]}
+{"id": "gp07", "source": "chatgpt", "messages": ["Bugün ne yesem bilmiyorum, şöyle değişik ama kolay bişey olsun."]}
+{"id": "gp08", "source": "chatgpt", "messages": ["Patlıcan yemeği yapmak istiyorum ama sarımsak koymak istemiyorum, lezzetli olur mu?"]}
+{"id": "gp10", "source": "chatgpt", "messages": ["Bana güzel bir su böreği tarifi anlatır mısın?"]}
+{"id": "gp16", "source": "chatgpt", "messages": ["Tavuklu yemek olsun ama içinde bezelye bulunmasın."]}
+{"id": "gp17", "source": "chatgpt", "messages": ["Bana ev yapımı Adana kebap tarifi verir misin?"]}
+{"id": "gp19", "source": "chatgpt", "messages": ["Sadece bir paket mantarım var, başka pek bir şey yok. Ne yapabilirim?"]}
+{"id": "gp21", "source": "chatgpt", "messages": ["Bana Mısır mutfağından kolay bir koshari tarifi verir misin?"]}
+{"id": "gp22", "source": "chatgpt", "messages": ["Vegan besleniyorum, nohut kullanarak protein açısından zengin ne yapabilirim?"]}
+{"id": "gp26", "source": "chatgpt", "messages": ["Evde patates var", "Bunlarla fırında nasıl bir yemek yapabilirim?", "Üzerine hangi baharatlar yakışır?"]}
+{"id": "gp30", "source": "chatgpt", "messages": ["Çölyak hastaları için uygun, mısır unu kullanılarak yapılan bir ekmek tarifi verir misin?"]}
+{"id": "gp32", "source": "chatgpt", "messages": ["Evde sadece bir miktar yoğurt ve un var, bunlardan ne yapabilirim?"]}
+{"id": "gp33", "source": "chatgpt", "messages": ["Fırında sebzeli graten yapmak istiyorum", "Sebzeleri önceden haşlamalı mıyım?", "Kaç derecede pişirmem daha iyi olur?"]}
+{"id": "gp34", "source": "chatgpt", "messages": ["Bu akşam farklı bir şeyler yemek istiyorum ama ne istediğimi de bilmiyorum."]}
+{"id": "gp38", "source": "chatgpt", "messages": ["Japon mutfağından onigiri tarifi verir misin?"]}
+{"id": "gp39", "source": "chatgpt", "messages": ["Bana soğansız ve sarımsaksız bir mercimek yemeği önerir misin?"]}
+{"id": "gp40", "source": "chatgpt", "messages": ["Kabak, havuç ve kinoa var. Bunlarla hafif bir öğle yemeği hazırlamak istiyorum."]}

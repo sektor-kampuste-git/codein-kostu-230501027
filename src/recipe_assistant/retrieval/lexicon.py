@@ -71,7 +71,7 @@ _EXCLUDE_CUES = _NEG_CUES - {"yok", "olmadan", "kullanmadan", "koyma", "katma"}
 _NOT_INGREDIENT = ("cocug", "cocuk", "bebe", "esim", "kocam", "karim", "anne", "babam", "kizim", "oglum", "kardes", "arkadas", "misafir", "benim",
                    "bizim", "kendi", "ciddi", "siddetli", "agir", "hafif", "gida", "besin", "biri", "aile", "sevgilim", "doktor", "malesef",
                    "maalesef", "ayrica", "yuzden", "dolayi", "artik", "asla", "kesinlikle", "turlu", "iceren", "urun", "malzeme", "karsi", "bende", "mevcut")
-# Olumsuzlanan grup sözcükleri -> sözlük kategorileri: 'et yemiyorum' vejetaryen (Ahmet kararı, 2026-12-08)
+# Olumsuzlanan grup sözcükleri -> sözlük kategorileri: 'et yemiyorum' vejetaryen (proje kararı, 2026-12-08)
 _GROUP_EXCLUDES = {("et",): ("et", "tavuk", "balık", "deniz ürünü", "şarküteri"),
                    ("balik", "balig"): ("balık", "deniz ürünü")}  # anahtar: sözcük ya da (2+ harf) önekleri
 # Yalnızca olumsuzlamada grup olan sözcükler (yeniden aramada malzemeye açılmaz): sözlükte genel 'mercimek' yok
@@ -85,17 +85,17 @@ _SUGARS = ("toz şeker", "pudra şekeri", "esmer şeker", "kesme şeker", "şeke
 # Kuruyemiş alerjisi: sözlükteki 'kuruyemiş' kategorisi kullanılmaz (kuru üzüm, kestane, hindistan cevizi de orada; bunlar AB'nin
 # sert kabuklu yemiş listesinde yok). 'fıstık' Antep, yer ve çam fıstığını, 'çikolata sosu' Nutella ve fındık kremasını kapsar.
 _NUTS = ("ceviz", "fındık", "fıstık", "badem", "çikolata sosu")
+_DAIRY = ("süt ürünü", "tereyağı", "çikolata sosu")  # tereyağı sözlükte 'yağ' kategorisinde; Nutella'da süt tozu var
 # 'şeker olmasın' / 'şekersiz': eklenen şekerlerin tümü (yalnız toz şeker değil). Olumsuzlanan 'et' et/tavuk suyunu da
-# dışlar (Ahmet kararı, 2026-12-23); yeniden aramada (relax) 'et' suya açılmasın diye yalnızca burada.
+# dışlar (proje kararı, 2026-12-23); yeniden aramada (relax) 'et' suya açılmasın diye yalnızca burada.
 _NEG_GROUPS = _GROUP_EXCLUDES | {("et",): _GROUP_EXCLUDES[("et",)] + ("çorba suyu", "iç yağ"),  # iç/kuyruk yağı
                                  ("mercimek",): ("mercimek", "kırmızı mercimek", "yeşil mercimek"), ("seker",): _SUGARS,
-                                 ("sut",): ("süt ürünü", "tereyağı"),  # 'sütsüz': süt ürünlerinin tümü (güvenli taraf)
+                                 ("sut",): _DAIRY,  # 'sütsüz': süt ürünlerinin tümü (güvenli taraf)
                                  ("kuruyemis", "kabuklular"): _NUTS, ("soya", "soyayi"): ("soya sosu",),
                                  ("kabuklular", "yumusakca", "midye", "kalamar", "ahtapot", "yengec", "istakoz"): ("deniz ürünü",)}
 _WHOLE_GROUP_WORDS = {"soya"}  # yalnızca tam sözcük: 'soyacağım yok' soya değildir
 # Olumsuzlanan iki sözcüklü öbekler -> sözlük kategorileri ya da kanonik adlar ('süt ürünü içermeyen', 'acı biber
 # olmasın'). shortcut: 'acı sivri biber' sözlükte 'yeşil biber'e eşli, ayrılamıyor; veri sözlüğü ayrılınca eklenir.
-_DAIRY = ("süt ürünü", "tereyağı")  # tereyağı sözlükte 'yağ' kategorisinde
 _PHRASE_EXCLUDES = {("sut", "urun"): _DAIRY, ("deniz", "urun"): ("deniz ürünü",), ("deniz", "mahsul"): ("deniz ürünü",),
                     ("kabuklu", "deniz"): ("deniz ürünü",),
                     ("kuru", "yemis"): _NUTS, ("sert", "kabuklu"): _NUTS, ("kabuklu", "yemis"): _NUTS,

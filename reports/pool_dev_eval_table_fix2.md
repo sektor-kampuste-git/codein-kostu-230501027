@@ -1,4 +1,4 @@
-<!-- eval_llm.py --ahmet qwen/qwen3.8-27b --set pool_dev; sorular a7ddb5411ffdf8623ee1da7a3066d5c9fc1bc5b30cc76d458c1e8c45b8eac01a, etiketler 55dafbc1fbf42f00a573c0a1b45a26f403580f80acdb30d31d82b7a02c8a5a53 -->
+<!-- eval_llm.py --labeled qwen/qwen3.8-27b --set pool_dev; sorular a7ddb5411ffdf8623ee1da7a3066d5c9fc1bc5b30cc76d458c1e8c45b8eac01a, etiketler 55dafbc1fbf42f00a573c0a1b45a26f403580f80acdb30d31d82b7a02c8a5a53 -->
 
 | ölçüt | LLM'siz (kural tabanlı analiz) | LLM'li (qwen/qwen3.8-27b) |
 |---|---|---|

@@ -1,3 +1,4 @@
 data/eval/*.jsonl text eol=lf
 data/eval/*.sha256 text eol=lf
+data/eval/*.md text eol=lf
 data/eval/pool_raw/* text eol=lf

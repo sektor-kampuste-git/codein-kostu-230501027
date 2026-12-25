@@ -48,7 +48,7 @@ def main() -> None:
         "",
         ", ".join(staples),
         "",
-        "Ahmet kararı (2026-12-07): zeytinyağı ve kırmızı pul biber staple; "
+        "proje kararı (2026-12-07): zeytinyağı ve kırmızı pul biber staple; "
         "un, tereyağı ve domates salçası staple değil. "
         "Staple yapmak için `is_pantry_staple` sütununu 1 yapın.",
         "",

@@ -1,0 +1,8 @@
+# Canlı adres (Dockerfile.deploy): SEMANTIC_SEARCH=off ile torch, sentence-transformers, numpy ve pandas gerekmez.
+# Sürümler requirements.txt ile aynı tutulur (test: tests/test_deploy.py).
+pydantic==2.14.4
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.4
+python-dotenv==1.2.4
+fastapi==0.168.1
+uvicorn==0.57.0

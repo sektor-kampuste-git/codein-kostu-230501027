@@ -122,7 +122,7 @@ def map_name(name: str, d: Dictionary) -> list[tuple[str | None, str]]:
             # ortak baş: "biber ya da domates salçası" -> "biber salçası"
             shared = f"{alts[0]} {alts[-1].split()[-1]}"
             alts[0] = shared if shared in d.lookup else alts[0]
-        # shortcut: "X ya da Y" için yalnızca ilk seçenek eşlenir; alternatif modellemesi Faz 2'de gerekirse.
+        # shortcut: "X ya da Y" için yalnızca ilk seçenek eşlenir; iki seçenek de sayılacaksa alternatif modeli gerekir.
         canon, how = d.match(alts[0])
         if canon is None and len(alts) > 1:
             canon, how = d.match(alts[-1])
@@ -133,7 +133,7 @@ def map_name(name: str, d: Dictionary) -> list[tuple[str | None, str]]:
     return out or [(None, "none")]
 
 
-# 'Güvenli taraf' (Ahmet kararı, 2026-12-23): şüpheli malzeme dışlama sorusunda elenir. Bu etiketler eşlemeyi
+# 'Güvenli taraf' (proje kararı, 2026-12-23): şüpheli malzeme dışlama sorusunda elenir. Bu etiketler eşlemeyi
 # (olumlu arama, eksik malzeme, embedding) değiştirmez; yalnızca `recipe_exclusion_tags` üzerinden süzgece girer.
 EXCLUSION_HINTS = [(re.compile(p), set(tags)) for p, tags in [
     (r"\bsütlü\b", ("süt",)), (r"\bdondurma", ("süt",)), (r"\bmuhallebi", ("süt",)),

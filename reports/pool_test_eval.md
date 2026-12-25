@@ -5,13 +5,13 @@
 sözlükte, istemde ya da eşiklerde hiçbir ayar yapılmadı.
 
 - Sorular `data/eval/pool_test.jsonl` (60; Gemini, Copilot ve ChatGPT'den 20'şer; bölme `docs/havuz_bolme.md`).
-- Etiketler `data/eval/pool_test_labels.jsonl`: veritabanı kurallarıyla önerildi, Ahmet 2026-12-21'de onayladı
+- Etiketler `data/eval/pool_test_labels.jsonl`: veritabanı kurallarıyla önerildi, 2026-12-21'de elle onaylandı
   ("Test etiketleri tamam"), donduruldu (7b6452c, `daead7e5…`). Gözden geçirme: `reports/pool_test_review.md`.
-- Komut: `scripts/eval_llm.py --ahmet qwen/qwen3.8-27b --set pool_test`. Tablo: `reports/pool_test_eval_table.md`.
+- Komut: `scripts/eval_llm.py --labeled qwen/qwen3.8-27b --set pool_test`. Tablo: `reports/pool_test_eval_table.md`.
   Ham sonuçlar: `reports/llm_runs/pool_test_rules.jsonl`, `reports/llm_runs/pool_test_qwen_qwen3.8-27b.jsonl`.
 - **LLM'siz:** 2026-12-21, 60/60 tek seferde.
 - **LLM'li (Groq qwen/qwen3.8-27b):** 2026-12-21. 51 soru ilk anahtarla; günlük istek sınırı dolunca durduruldu,
-  kalan 9 soru Ahmet'in ikinci anahtarıyla aynı kod ve komutla ölçüldü. Biten sorular yeniden ölçülmedi.
+  kalan 9 soru ikinci anahtarıyla aynı kod ve komutla ölçüldü. Biten sorular yeniden ölçülmedi.
 
 ## Özet
 
@@ -30,11 +30,11 @@ sözlükte, istemde ya da eşiklerde hiçbir ayar yapılmadı.
 | tur süresi p50 / p95 | 0,15 / 0,46 sn | 2,9 / 58 sn (Groq dakikalık sınırı) |
 | API isteği / yeniden deneme / token | 0 | 121 / 5 / 112.835 |
 
-## Geliştirme yarısı ve Ahmet 2 ile karşılaştırma
+## Geliştirme yarısı ve kullanıcı 2 ile karşılaştırma
 
 | set | durum | LLM'siz nDCG@5 / MRR / davranış | LLM'li nDCG@5 / MRR / davranış |
 |---|---|---|---|
-| Ahmet 2 (45) | bağımsız, tek ölçüm (c89ca89) | 0,461 / 0,481 / %86,7 | 0,635 / 0,734 / %93,3 |
+| kullanıcı 2 (45) | bağımsız, tek ölçüm (c89ca89) | 0,461 / 0,481 / %86,7 | 0,635 / 0,734 / %93,3 |
 | Havuz geliştirme (60), düzeltme öncesi | bağımsız ilk ölçüm (5e8cbd2) | 0,500 / 0,575 / %96,7 | ölçülmedi |
 | Havuz geliştirme (60), düzeltme sonrası | **kirli / iyimser** | 0,729 / 0,878 / %98,3 | 0,691 / 0,775 / %98,3 (ölçüm düzeltmesinden önce) |
 | **Havuz test (60)** | **bağımsız, tek ölçüm** | **0,578 / 0,621 / %98,3** | **0,544 / 0,690 / %100** |
@@ -46,7 +46,7 @@ sözlükte, istemde ya da eşiklerde hiçbir ayar yapılmadı.
   LLM'siz %98,3; veride olmayan yemeklerin hepsi reddedildi, kapsam dışı sorularda uydurma yok.
 - LLM'li hat getirmede LLM'siz hattan **iyi değil**: nDCG@5 0,544 / 0,578. MRR daha yüksek (0,690 / 0,621) ve yanlış
   ret daha düşük (%3,7 / %11,1); yani LLM doğru tarifi daha sık ilk sıraya koyuyor ama ilk 5'in geri kalanı daha
-  zayıf. Ahmet 2'deki LLM üstünlüğü (0,635 / 0,461) bu sette görülmedi.
+  zayıf. kullanıcı 2'deki LLM üstünlüğü (0,635 / 0,461) bu sette görülmedi.
 
 ## Kategori ve kaynak kırılımı
 
@@ -113,20 +113,20 @@ test yarısının hata türlerine göre genel düzeltmeler yapıldı; her biri �
 | set | ölçüt | önce | sonra | veride olmayan yemekte ret | davranış |
 |---|---|---|---|---|---|
 | v1 test (61) | nDCG@5 / MRR | 0,850 / 0,921 | 0,850 / 0,921 | %100 → %100 | — |
-| Ahmet 1 (76) | nDCG@5 / MRR | 0,624 / 0,689 | 0,624 / 0,689 | %100 → %100 | %100 → %100 |
-| Ahmet 2 (45) | nDCG@5 / MRR | 0,703 / 0,796 | 0,735 / 0,827 | %100 → %100 | %97,8 → %97,8 |
+| kullanıcı 1 (76) | nDCG@5 / MRR | 0,624 / 0,689 | 0,624 / 0,689 | %100 → %100 | %100 → %100 |
+| kullanıcı 2 (45) | nDCG@5 / MRR | 0,703 / 0,796 | 0,735 / 0,827 | %100 → %100 | %97,8 → %97,8 |
 | Havuz geliştirme (60) | nDCG@5 / MRR | 0,729 / 0,878 | 0,729 / 0,878 | %88,9 → %88,9 | %98,3 → %98,3 |
 | **Havuz test (60)** | nDCG@5 / MRR | 0,578 / 0,621 (bağımsız) | **0,638 / 0,689 (kirli)** | %100 → %100 | %98,3 → %98,3 |
 
 Test yarısında değişen sorular: laktozsuz tatlı, omega-3 ve ketojenik kahvaltı artık "bulunamadı" yerine uygun
 tariflerle ve diyet notuyla yanıtlanıyor (her biri nDCG 0 → 1); cevizsiz baklava 0,88 → 0,92; "karnıyarık … kızartmadan"
 0,87 → 0,47 (Karnıyarık yine ilk sırada; patlıcan artık yanlışlıkla dışlanmadığı için 2. sırada patlıcanlı başka bir
-tarif). Ahmet 2'de ratatouille sorusu Ratatuy'u buluyor (0 → 1).
+tarif). kullanıcı 2'de ratatouille sorusu Ratatuy'u buluyor (0 → 1).
 
 LLM el kontrolleri (tek soru): "Tavuk sote tarifi lazım acil" → Taze Soğanlı Tavuk Sote ilk sırada (önce Tencerede
 Sebzeli Tavuk Yemeği); "karnıyarık … kızartmadan" → Karnıyarık (önce "bulunamadı"); laktozsuz tatlı → süt ürünsüz
 tatlılar ve diyet notu; yumurtasız brownie → "bulunamadı" (veride yok, etiket kabul ediyor). LLM'li tam ölçüm yapılmadı.
-Testler: 491. Tablolar: `ahmet_eval_table_fix9.md`, `ahmet2_eval_table_fix5.md`, `pool_dev_eval_table_fix4.md`,
+Testler: 491. Tablolar: `kullanici1_eval_table_fix9.md`, `kullanici2_eval_table_fix5.md`, `pool_dev_eval_table_fix4.md`,
 `pool_test_eval_table_fix1.md`.
 
 ## Hariç tutma denetimi, düzeltme sonrası (kirli / iyimser; 2026-12-23)
@@ -138,8 +138,8 @@ Temiz sonuç yukarıda (18/146 ve 17/111 sonuç). Bugünkü kodla, hariç tutma 
 
 | set (LLM'siz) | sözlüğe göre ihlalli sonuç / sonuç | ihlalli soru / soru |
 |---|---|---|
-| Ahmet 1 | 0/50 | 0/7 |
-| Ahmet 2 | 0/50 | 0/5 |
+| kullanıcı 1 | 0/50 | 0/7 |
+| kullanıcı 2 | 0/50 | 0/5 |
 | pool_dev | 0/110 | 0/11 |
 | pool_test | 0/166 | 0/17 |
 | DeepSeek | 0/40 | 0/5 |
@@ -147,12 +147,12 @@ Temiz sonuç yukarıda (18/146 ve 17/111 sonuç). Bugünkü kodla, hariç tutma 
 | v3 | 0/80 | 0/8 |
 
 LLM'li (yalnızca pool_test'in 17 hariç tutma sorusu, ~34 Groq isteği): sözlüğe göre **1/140 sonuç, 1/17 soru**. Kalan ihlal gp04
-("Et kullanmadan doyurucu bir akşam yemeği"): Lepe Yemeği'nde tavuk suyu. Neden: "et" grubu (Ahmet kararı,
+("Et kullanmadan doyurucu bir akşam yemeği"): Lepe Yemeği'nde tavuk suyu. Neden: "et" grubu (proje kararı,
 2026-12-08: et, tavuk, balık, deniz ürünü, şarküteri) et/tavuk suyunu içermiyor, etiket ise içeriyor; grup kararı
 değiştirilmedi. Bu 17 soruda LLM'li davranış: 9 yanıt, 8 "veride yok"; temiz koşuya göre cp28 yanıttan "veride yok"a,
 cp34/cp37/gm10/gp30 "veride yok"tan yanıta geçti (hepsi kabul edilen davranışlar içinde).
 
-**Et/tavuk suyu kararı sonrası (Ahmet, 2026-12-23; kirli):** olumsuzlanan "et" grubu (et yemiyorum, etsiz, et
+**Et/tavuk suyu kararı sonrası (kullanıcı, 2026-12-23; kirli):** olumsuzlanan "et" grubu (et yemiyorum, etsiz, et
 kullanmadan) ve vejetaryen/vegan artık et ve tavuk suyunu da dışlıyor; "tavuk olmasın" gibi tek malzeme dışlaması
 yalnızca o malzemeyi (ve alt türlerini) dışlar, suyu dışlamaz. LLM'siz 7 sette sözlüğe göre ihlal 0 kaldı; gp04 LLM'li yeniden
 çalıştırıldı: sözlüğe göre **0/10 sonuç**. Ölçütün göremediği açık: gp04'ün ilk 10'unda Lokum Et, Fırında Kuzu Sırt, Kuzu Külbastı,
@@ -168,8 +168,8 @@ bir denetim de yapıyor: ham malzeme satırı ve tarif adında dışlanan sözc�
 
 | set (LLM'siz) | sözlüğe göre | ham metne göre |
 |---|---|---|
-| Ahmet 1 | 0/50 sonuç | 1/50 sonuç, 1/7 soru |
-| Ahmet 2 | 0/50 | 0/50 |
+| kullanıcı 1 | 0/50 sonuç | 1/50 sonuç, 1/7 soru |
+| kullanıcı 2 | 0/50 | 0/50 |
 | pool_dev | 0/110 | 7/110, 4/11 soru |
 | pool_test | 0/166 | 5/166, 4/17 soru |
 | DeepSeek | 0/40 | 1/40, 1/5 soru |
@@ -179,14 +179,14 @@ bir denetim de yapıyor: ham malzeme satırı ve tarif adında dışlanan sözc�
 Farkın nedenleri (karar gerektirenler sözlüğe eklenmedi): "soğansız" sorusunda taze soğan (8 sonuç; taze soğan ayrı
 kanonik), "sütsüz" sorusunda süt kreması ve sütlü çikolata (5; tek malzeme dışlaması süt ürünlerini kapsamıyor),
 "sarımsaksız"da sarımsaklı yoğurt (1), glutensizde yulaf unu (1), "Sebzeli Yumurta" tarifinin malzeme listesinde
-yumurta satırı yok (2; veri hatası), "tavuksuz"da tavuk suyu (1; Ahmet kararına göre ihlal değil), bozuk ayrışmış
+yumurta satırı yok (2; veri hatası), "tavuksuz"da tavuk suyu (1; proje kararına göre ihlal değil), bozuk ayrışmış
 "3 dilim et (isteğe göre kuşbaşı et olabilir)" satırı (1). gp04 LLM'li: sözlüğe göre 0/10, ham metne göre 1/10 (bu
 bozuk satır); Lokum Et ve kuzu tarifleri artık elendi. Sözlük değişikliğiyle nDCG@5 (LLM'siz): v1 0,850 → 0,853,
 havuz testi 0,697 → 0,700, DeepSeek 0,629 → 0,607 (ds31 "Balık pişirmenin en kolay yolu": yeni eşlenen sardalya ve
 istavrit tarifleri ilk sıralara geldi; dondurulmuş etiket bu tarifleri kabul listesine almamıştı), diğerleri aynı;
 ret ve yanlış ret değişmedi.
 
-**Güvenli taraf (Ahmet kararı, 2026-12-23; kirli):** şüpheli malzeme dışlama sorusunda elenir. Eşleme değişmedi;
+**Güvenli taraf (proje kararı, 2026-12-23; kirli):** şüpheli malzeme dışlama sorusunda elenir. Eşleme değişmedi;
 yalnızca süzgece giren `recipe_exclusion_tags` tablosu eklendi (833 etiket: 'X ya da Y'nin öbür seçeneği, "sütlü
 çikolata/dondurma/muhallebi" -> süt, "fındık kreması", "tahin helvası", "lotus kreması", "pasta kreması", yulaf;
 eşlenemeyen satırda ve tarif adında geçen malzeme, yanlış alarm öbekleri elenerek). "Sütsüz" artık süt ürünlerinin
@@ -196,8 +196,8 @@ domates -> salça). Embedding değişmedi. Yedek: `%TEMP%\codein_db_yedek_202612
 
 | set (LLM'siz) | sözlük + etiket | ham metne göre |
 |---|---|---|
-| Ahmet 1 | 0/50 | 0/50 |
-| Ahmet 2 | 0/50 | 0/50 |
+| kullanıcı 1 | 0/50 | 0/50 |
+| kullanıcı 2 | 0/50 | 0/50 |
 | pool_dev | 0/108 | 0/108 |
 | pool_test | 0/166 | 0/166 |
 | DeepSeek | 0/40 | 0/40 |
@@ -209,6 +209,6 @@ ekmek"te Kaşar Peynirli Mısır Ekmeği; malzeme listesinde glutenli satır yok
 geçemeyen tarif sayısı (3.311 tariften; önce -> sonra): gluten 1.971 -> 2.003, süt ürünleri 2.210 -> 2.220, et grubu
 793 -> 798, vegan 2.702 -> 2.711, "sütsüz" 871 -> 2.220 (artık bütün süt ürünleri), soğan 884 -> 960, tavuk 204 -> 224,
 domates 429 -> 790 ve biber 514 -> 1.148 (sıçramanın nedeni türevler: domates salçası/püresi, biber salçası, pul ve
-toz biber). nDCG@5 (LLM'siz): v1 0,853 (aynı), Ahmet 1 0,627, Ahmet 2 0,795, pool_dev 0,727 (etiketin kabul ettiği
+toz biber). nDCG@5 (LLM'siz): v1 0,853 (aynı), kullanıcı 1 0,627, kullanıcı 2 0,795, pool_dev 0,727 (etiketin kabul ettiği
 "Sebzeli Yumurta" ve sütlü çikolatalı kurabiye artık eleniyor), havuz testi 0,704, DeepSeek 0,616; ret ve yanlış ret
 değişmedi. Alerji/çölyak/intolerans sorularında yanıta kodla "sağlık önerisi değildir" notu eklenir.

@@ -1,4 +1,4 @@
-"""Faz 3 değerlendirmesi (v3 seti) -> reports/llm_model_selection.md ve reports/llm_eval.md.
+"""LLM değerlendirmesi (v3 seti) -> reports/llm_model_selection.md ve reports/llm_eval.md.
 
 İki mod:
   --select : v3 AYAR bölümünden 10 soruda aday Groq modellerini karşılaştırır (JSON geçerliliği, gecikme,
@@ -122,15 +122,15 @@ def policy_ok(row: dict, rec: dict) -> bool:
     return False
 
 
-# set adı -> (soru dosyası, etiket dosyası). pool_test: Ahmet etiketleri onaylayınca (2026-12-21) eklendi; tek ölçüm.
-SETS = {"ahmet": ("queries_ahmet", "queries_ahmet_labels"), "ahmet2": ("queries_ahmet2", "queries_ahmet2_labels"),
+# set adı -> (soru dosyası, etiket dosyası). pool_test: proje sahibi etiketleri onaylayınca (2026-12-21) eklendi; tek ölçüm.
+SETS = {"kullanici1": ("queries_kullanici1", "queries_kullanici1_labels"), "kullanici2": ("queries_kullanici2", "queries_kullanici2_labels"),
         "pool_dev": ("pool_dev", "pool_dev_labels"), "pool_test": ("pool_test", "pool_test_labels"),
         "pool_deepseek": ("pool_deepseek", "pool_deepseek_labels")}  # son kontrol seti (2026-12-22)
 
 
-def load_ahmet(name: str = "ahmet") -> tuple[list[dict], str]:
+def load_labeled(name: str = "kullanici1") -> tuple[list[dict], str]:
     """Dondurulmuş soruları ve onaylı etiketleri birleştirir (`name`: SETS anahtarı); iki SHA-256 de doğrulanır.
-    Kategori soruda (Ahmet setleri) ya da etikette (havuz) olabilir."""
+    Kategori soruda (kullanıcı setleri) ya da etikette (havuz) olabilir."""
     def read(name: str) -> tuple[list[dict], str]:
         """JSONL dosyasını SHA-256'sını doğrulayarak okur; kayıtları ve özeti döner."""
         data = (EVAL_DIR / f"{name}.jsonl").read_bytes()
@@ -235,10 +235,10 @@ def main() -> None:
     g.add_argument("--select", action="store_true")
     g.add_argument("--final", metavar="MODEL")
     g.add_argument("--tune", metavar="ETIKET", help="ayar bölümü: kural tabanlı tümü + seçili modelle 10 soruluk alt küme")
-    g.add_argument("--ahmet", metavar="MODEL", help="Ahmet'in bağımsız seti (tek sefer); 'none' = yalnızca LLM'siz hat")
-    ap.add_argument("--tag", default="", help="--ahmet: çalıştırma adı eki (ör. '_fix'; önceki sonuçlar korunur)")
-    ap.add_argument("--set", default="ahmet", choices=list(SETS), help="--ahmet: hangi Ahmet seti")
-    ap.add_argument("--only", default="", help="--ahmet: LLM'li hatta yalnızca bu kimlikler (virgülle)")
+    g.add_argument("--labeled", metavar="MODEL", help="Kullanıcının bağımsız seti (tek sefer); 'none' = yalnızca LLM'siz hat")
+    ap.add_argument("--tag", default="", help="--labeled: çalıştırma adı eki (ör. '_fix'; önceki sonuçlar korunur)")
+    ap.add_argument("--set", default="kullanici1", choices=list(SETS), help="--labeled: hangi etiketli set")
+    ap.add_argument("--only", default="", help="--labeled: LLM'li hatta yalnızca bu kimlikler (virgülle)")
     args = ap.parse_args()
     recs, sha = load_v3()
     tune, test = split(recs, seed=SEED)
@@ -247,17 +247,17 @@ def main() -> None:
         allcanon: dict[str, set[str]] = {}
         for rid, name, parent in conn.execute(ALL_CANONICALS_SQL).fetchall():
             allcanon.setdefault(rid, set()).update(x for x in (name, parent) if x)
-        if args.ahmet:
-            arecs, asha = load_ahmet(args.set)
+        if args.labeled:
+            arecs, asha = load_labeled(args.set)
             pre = args.set
             tag, only = args.tag, {x.strip() for x in args.only.split(",") if x.strip()}
             runs = {"LLM'siz (kural tabanlı analiz)": (run_all(f"{pre}{tag}_rules", make_bot(conn, parser, None), arecs,
                                                              None), False)}
-            if args.ahmet != "none":
-                llm = make_client("groq", args.ahmet)
+            if args.labeled != "none":
+                llm = make_client("groq", args.labeled)
                 lrecs = [r for r in arecs if r["id"] in only] if only else arecs
-                runs[f"LLM'li ({args.ahmet}{', ' + str(len(lrecs)) + ' soru' if only else ''})"] = (
-                    run_all(f"{pre}{tag}_" + args.ahmet.replace("/", "_"), make_bot(conn, parser, llm), lrecs, llm), True)
+                runs[f"LLM'li ({args.labeled}{', ' + str(len(lrecs)) + ' soru' if only else ''})"] = (
+                    run_all(f"{pre}{tag}_" + args.labeled.replace("/", "_"), make_bot(conn, parser, llm), lrecs, llm), True)
             results = {}
             for name, (rows, llm_) in runs.items():
                 done = {x["id"] for x in rows}
@@ -271,7 +271,7 @@ def main() -> None:
                     per_cat[f"{name[:7]} {cat} ({sub[0]['category']})"] = {
                         k: m[k] for k in ("nDCG@5", "policy", "false_reject", "excl_violation")}
             (REPORTS_DIR / f"{pre}_eval_table{tag}.md").write_text(
-                f"<!-- eval_llm.py --ahmet {args.ahmet} --set {pre}; {asha} -->\n\n" + "\n".join(table(results)) + "\n\n"
+                f"<!-- eval_llm.py --labeled {args.labeled} --set {pre}; {asha} -->\n\n" + "\n".join(table(results)) + "\n\n"
                 + "\n".join(table(per_cat)) + "\n", encoding="utf-8")
         elif args.tune:
             results = {}

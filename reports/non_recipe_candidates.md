@@ -1,6 +1,6 @@
 # Tarif dışı (ipucu/teknik) aday kayıtlar
 
-20 / 3311 kayıt başlık kuralıyla işaretlendi (`recipes.is_tip_candidate`). Hiçbiri silinmedi; retrieval'da dışlanıp dışlanmayacağına Ahmet karar verecek.
+20 / 3311 kayıt başlık kuralıyla işaretlendi (`recipes.is_tip_candidate`). Hiçbiri silinmedi; retrieval'da dışlanıp dışlanmayacağı ayrıca kararlaştırılacak.
 
 Kural (`src/recipe_assistant/ingest/tips.py`): `\b(nasıl|saklama|saklanır|yöntemi?|ayıklanır|kurutulur|mühürlenir|kavrulur|pişirilir)\b`
 

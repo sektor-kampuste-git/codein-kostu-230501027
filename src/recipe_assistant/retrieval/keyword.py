@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import threading
 
 import psycopg
 
@@ -33,6 +34,7 @@ class KeywordRetriever:
     def __init__(self, conn: psycopg.Connection) -> None:
         self._conn = conn
         self._vocab: set[str] | None = None  # katlanmış başlık/yapılış sözcükleri (yazım toleransı için)
+        self._lock = threading.Lock()
 
     def search(self, query: ParsedQuery, k: int) -> list[Hit]:
         """Tam metin skoruna göre en iyi `k` tarif; anahtar sözcük yoksa boş liste."""
@@ -56,13 +58,19 @@ class KeywordRetriever:
             (words, PREFIX)).fetchall()
         return [w for w, in rows if not self._near_known(w)]
 
+    def warm_up(self) -> None:
+        """Sözcük dağarcığını yükler; web uygulaması bunu açılışta yapar, ilk bilinmeyen sözcüklü soru beklemesin."""
+        with self._lock:
+            if self._vocab is None:
+                rows = self._conn.execute("SELECT title || ' ' || steps_text FROM recipes").fetchall()
+                words = {w for (t,) in rows for w in re.findall(r"[^\W\d_]+", t) if len(w) >= 3}
+                self._vocab = {fold(w) for w in words}  # önce tekilleştir: 523 bin yerine yalnızca ayrı sözcükler katlanır
+
     def _near_known(self, word: str) -> bool:
         """Türkçe karaktersiz ('corbasi') ya da tek harf hatalı ('menmen') yazım veride geçen bir başlık/yapılış
         sözcüğüne denk mi (katlanmış; 6+ harfte ve ilk harf aynıyken düzenleme mesafesi ≤1, sözcük önekleriyle). Sözcük dağarcığı bir
         kez yüklenir. Kısa sözcükte (< 6) yalnızca katlanmış tam ya da önek eşleşmesi: 'ramen' gibi adların reddi korunur."""
-        if self._vocab is None:
-            rows = self._conn.execute("SELECT title || ' ' || steps_text FROM recipes").fetchall()
-            self._vocab = {fold(w) for (t,) in rows for w in re.findall(r"[^\W\d_]+", t) if len(w) >= 3}
+        self.warm_up()
         f = fold(word)
         if f in self._vocab or (len(f) >= PREFIX and any(v[:PREFIX] == f[:PREFIX] for v in self._vocab)):
             return True

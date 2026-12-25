@@ -7,7 +7,7 @@ modelle **bir kez** ölçüldü. Her iki hat da aynı hibrit getiriciyi (bge-m3,
 kullanır; fark yalnızca soru analizidir (LLM normalizasyonu ↔ kural tabanlı ayrıştırıcı) ve yanıt metnidir.
 
 **Bağımsızlık uyarısı:** v3'ü, sistemi geliştiren bu oturum yazdı. Faz 3 kodundan önce donduruldu, ama yazarı aynı:
-tam bağımsız sayılmaz. Bağımsız ölçüm için `data/eval/queries_v3_ahmet_template.jsonl` + `docs/v3_ahmet_sablon.md`.
+tam bağımsız sayılmaz. Bağımsız ölçüm için `data/eval/queries_v3_kullanici_template.jsonl` + `docs/v3_kullanici_sablon.md`.
 
 ## Sonuçlar (v3 test, 32 soru)
 
@@ -118,7 +118,7 @@ yanıt 1.500 (akıl yürüten modeller için pay). Değerlendirme soru başına 
 
 Düzeltmeler yalnızca birim testleri, v1 ve v3 **ayar** bölümüyle doğrulandı. v3 test bölümündeki örnekler (souffle,
 mantı takip sorusu, hünkar pilavı…) bu düzeltmeleri yönlendirdiği için o bölüm artık **kirli** sayılır ve yeniden
-ölçülmedi (Groq günlük kotası da sınırdaydı). Bağımsız son ölçüm Ahmet'in `docs/v3_ahmet_sablon.md`'ye göre yazacağı
+ölçülmedi (Groq günlük kotası da sınırdaydı). Bağımsız son ölçüm kullanıcının `docs/v3_kullanici_sablon.md`'ye göre yazacağı
 sorularla yapılacak; bu rapor yazılırken o sorular henüz yoktu.
 
 Düzeltmeler:
@@ -165,4 +165,4 @@ Düzeltmeler:
 - Kural tabanlı (LLM'siz) hatta veride olmayan yemek reddi zayıf (%50, ayar).
 - Kısa adlardaki harf hatası ("menemn") başlık benzerliğiyle yakalanmıyor; LLM düzeltmezse yemek adı sinyali reddeder.
 - Çok sayıda LLM çağrısında ücretsiz planın 8K token/dk sınırı tur başına ~1 dk beklemeye yol açabiliyor.
-- Bağımsız (Ahmet'in) soru setiyle ölçüm yapılmadı; v3 test bölümü kirli.
+- Bağımsız (kullanıcının) soru setiyle ölçüm yapılmadı; v3 test bölümü kirli.

@@ -1,4 +1,4 @@
-"""DeepSeek son kontrol seti: Ahmet incelemesi sonrası etiketlerle (2026-12-23) yeniden puanlama.
+"""DeepSeek son kontrol seti: proje sahibinin incelemesi sonrası etiketlerle (2026-12-23) yeniden puanlama.
 
 Sistem yeniden çalıştırılmaz: temiz ölçümün kayıtlı yanıtları (f4b1f6b LLM'siz, cf81056 LLM'li) yeni etiketlerle
 puanlanır. Etiket sonuç görüldükten sonra değiştiği için bu sonuç ana sonucun yerine geçmez; ayrı satır olarak raporlanır.
@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from eval_llm import RUNS, load_ahmet, metrics, table
+from eval_llm import RUNS, load_labeled, metrics, table
 from recipe_assistant.config import EVAL_DIR, REPORTS_DIR
 from recipe_assistant.db import connect
 from recipe_assistant.retrieval.structured import ALL_CANONICALS_SQL
@@ -20,7 +20,7 @@ RUN_FILES = {"LLM'siz (temiz koşu f4b1f6b)": ("pool_deepseek_rules", False),
 
 def reviewed_recs() -> tuple[list[dict], str]:
     """Dondurulmuş sorular + incelenmiş etiketler (SHA-256 doğrulanır); dondurulmuş etiket dosyası değişmez."""
-    recs, _ = load_ahmet("pool_deepseek")  # soru ve özgün etiket SHA'ları da doğrulanır
+    recs, _ = load_labeled("pool_deepseek")  # soru ve özgün etiket SHA'ları da doğrulanır
     data = (EVAL_DIR / "pool_deepseek_labels_reviewed.jsonl").read_bytes()
     want = (EVAL_DIR / "pool_deepseek_labels_reviewed.sha256").read_text(encoding="utf-8").split()[0]
     got = hashlib.sha256(data).hexdigest()

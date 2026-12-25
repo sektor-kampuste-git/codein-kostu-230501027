@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import logging
 import mimetypes
+import threading
+import time
+from collections import deque
 from collections.abc import Callable
 from pathlib import Path
 
@@ -16,6 +19,7 @@ from recipe_assistant.api.service import ChatService
 from recipe_assistant.api.sessions import SessionStore
 
 log = logging.getLogger(__name__)
+TOO_MANY = "Çok hızlı mesaj gönderdin. Bir dakika bekleyip yeniden dene."
 STATIC = Path(__file__).parent / "static"
 # Windows kayıt defteri .js için text/plain verebilir; tarayıcı o zaman modülü çalıştırmaz. Türler burada sabitlenir.
 for _ext, _type in ((".js", "text/javascript"), (".css", "text/css"), (".webp", "image/webp"), (".woff2", "font/woff2"),
@@ -23,8 +27,33 @@ for _ext, _type in ((".js", "text/javascript"), (".css", "text/css"), (".webp", 
     mimetypes.add_type(_type, _ext)
 
 
-def create_app(service: ChatService, sessions: SessionStore, health: Callable[[], HealthResponse]) -> FastAPI:
-    """Uygulamayı kurar. CORS eklenmez (yalnızca aynı köken); API belgeleri kapalı (yerel demo)."""
+class IpLimiter:
+    """IP başına son 60 saniyedeki istek sayısı sınırı (bellekte, tek süreç)."""
+
+    def __init__(self, per_min: int, clock: Callable[[], float] = time.monotonic) -> None:
+        self.per_min, self._clock = per_min, clock
+        self._seen: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def allow(self, ip: str) -> bool:
+        """İstek sınır içindeyse sayılır ve True döner."""
+        now = self._clock()
+        with self._lock:
+            if len(self._seen) > 5000:  # bellek sınırı: bir dakikadır görünmeyen adresler atılır
+                self._seen = {k: v for k, v in self._seen.items() if now - v[-1] < 60}
+            times = self._seen.setdefault(ip, deque())
+            while times and now - times[0] >= 60:
+                times.popleft()
+            if len(times) >= self.per_min:
+                return False
+            times.append(now)
+            return True
+
+
+def create_app(service: ChatService, sessions: SessionStore, health: Callable[[], HealthResponse],
+               rate: tuple[int, str] = (0, "")) -> FastAPI:
+    """Uygulamayı kurar. CORS eklenmez (yalnızca aynı köken); API belgeleri kapalı (yerel demo). `rate`: `config.rate_limit`."""
+    limiter = IpLimiter(rate[0]) if rate[0] > 0 else None
     app = FastAPI(title="Tarif Asistanı", docs_url=None, redoc_url=None, openapi_url=None)
     api = APIRouter(prefix="/api")
 
@@ -34,8 +63,11 @@ def create_app(service: ChatService, sessions: SessionStore, health: Callable[[]
         return health()
 
     @api.post("/chat", response_model=ChatResponse)
-    def post_chat(req: ChatRequest) -> ChatResponse:
-        """Mesajı oturum durumuyla yanıtlar."""
+    def post_chat(req: ChatRequest, request: Request) -> ChatResponse:
+        """Mesajı oturum durumuyla yanıtlar; dakikalık sınır aşılırsa 429."""
+        ip = (request.headers.get(rate[1]) if rate[1] else None) or (request.client.host if request.client else "?")
+        if limiter and not limiter.allow(ip[:64]):
+            raise HTTPException(status_code=429, detail=TOO_MANY, headers={"Retry-After": "60"})
         sid, state = sessions.get_or_create(req.session_id)
         return service.chat(sid, req.message.strip(), state)
 

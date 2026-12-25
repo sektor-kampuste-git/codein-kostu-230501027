@@ -105,3 +105,11 @@ class TitleIndex(Retriever, Protocol):
     def dish_recipe(self, dish_name: str, excluded: list[str] | None = None) -> str | None:
         """Adın geçtiği, hariç tutulan malzemeyi içermeyen başlıklardan ada en benzeyen tarifin kimliği ya da None."""
         ...
+
+
+class NoRetriever:
+    """Kapalı getirici: hiç aday döndürmez (anlam araması kapalıyken hibritteki yeri)."""
+
+    def search(self, query: ParsedQuery, k: int) -> list[Hit]:
+        """Her soruda boş liste."""
+        return []

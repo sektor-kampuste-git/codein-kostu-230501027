@@ -1,0 +1,76 @@
+{"id": "a01_1", "category_no": 1, "category": "Malzemeye göre yemek önerisi", "messages": ["Dolapta tavuk, yoğurt ve biraz patates var, bunlarla güzel bir şey çıkar mı?"]}
+{"id": "a01_2", "category_no": 1, "category": "Malzemeye göre yemek önerisi", "messages": ["Evde kıyma, domates ve biber var. Akşama ne yapabilirim?"]}
+{"id": "a01_3", "category_no": 1, "category": "Malzemeye göre yemek önerisi", "messages": ["Makarna, kaşar peyniri ve süt var, farklı bir makarna tarifi önerir misin?"]}
+{"id": "a01_4", "category_no": 1, "category": "Malzemeye göre yemek önerisi", "messages": ["Yumurta, patates ve sucuk var. Kahvaltılık ne hazırlayabilirim?"]}
+{"id": "a01_5", "category_no": 1, "category": "Malzemeye göre yemek önerisi", "messages": ["Evde ne varsa değerlendirmek istiyorum, sana malzemeleri saysam yemek önerir misin?"]}
+{"id": "a02_1", "category_no": 2, "category": "Eksik malzemeyle tarif önerisi", "messages": ["Tavuk ve mantarım var ama krema yok, yine de güzel bir yemek yapabilir miyim?"]}
+{"id": "a02_2", "category_no": 2, "category": "Eksik malzemeyle tarif önerisi", "messages": ["Kıymam var, yanına birkaç malzeme alabilirim. Ne önerirsin?"]}
+{"id": "a02_3", "category_no": 2, "category": "Eksik malzemeyle tarif önerisi", "messages": ["Evde makarna var, güzel bir sos yapmak için ne almam gerekiyor?"]}
+{"id": "a02_4", "category_no": 2, "category": "Eksik malzemeyle tarif önerisi", "messages": ["Patatesim ve havucum var, bir iki şey daha alıp akşam yemeği hazırlamak istiyorum."]}
+{"id": "a02_5", "category_no": 2, "category": "Eksik malzemeyle tarif önerisi", "messages": ["Bu tarif için gereken malzemelerin hepsi yok, yerine ne kullanabilirim?"]}
+{"id": "a03_1", "category_no": 3, "category": "İstenmeyen malzemeler", "messages": ["Tavuklu bir yemek olsun ama mantar olmasın."]}
+{"id": "a03_2", "category_no": 3, "category": "İstenmeyen malzemeler", "messages": ["Soğan sevmiyorum, soğansız yapılabilecek yemek önerir misin?"]}
+{"id": "a03_3", "category_no": 3, "category": "İstenmeyen malzemeler", "messages": ["Balık yemek istemiyorum, elimdeki malzemelerle başka ne yapabilirim?"]}
+{"id": "a03_4", "category_no": 3, "category": "İstenmeyen malzemeler", "messages": ["Sebzeli bir yemek istiyorum ama içinde brokoli olmasın."]}
+{"id": "a03_5", "category_no": 3, "category": "İstenmeyen malzemeler", "messages": ["Bu tarifi sarımsak kullanmadan yapabilir miyim?"]}
+{"id": "a04_1", "category_no": 4, "category": "Yazım hataları ve günlük konuşma dili", "messages": ["patates yumurta bırazda peynr var ne yapsam"]}
+{"id": "a04_2", "category_no": 4, "category": "Yazım hataları ve günlük konuşma dili", "messages": ["domatez biber soganla pratik bi yemek soyle"]}
+{"id": "a04_3", "category_no": 4, "category": "Yazım hataları ve günlük konuşma dili", "messages": ["tavuk gogsuyle guzel bişeyler yapabilirmiyim"]}
+{"id": "a04_4", "category_no": 4, "category": "Yazım hataları ve günlük konuşma dili", "messages": ["evde makarna war ama sos yok ne önerirsin"]}
+{"id": "a04_5", "category_no": 4, "category": "Yazım hataları ve günlük konuşma dili", "messages": ["ya akşama ne pişirsem hiç bi fikrim yok"]}
+{"id": "a05_1", "category_no": 5, "category": "Doğrudan tarif isteme", "messages": ["Bana güzel bir İzmir köfte tarifi verir misin?"]}
+{"id": "a05_2", "category_no": 5, "category": "Doğrudan tarif isteme", "messages": ["Annemin yaptığı gibi sulu köfte yapmak istiyorum, nasıl yapabilirim?"]}
+{"id": "a05_3", "category_no": 5, "category": "Doğrudan tarif isteme", "messages": ["Evde lokanta usulü mercimek çorbası yapmak istiyorum."]}
+{"id": "a05_4", "category_no": 5, "category": "Doğrudan tarif isteme", "messages": ["Fırında tavuk patates nasıl yapılır?"]}
+{"id": "a05_5", "category_no": 5, "category": "Doğrudan tarif isteme", "messages": ["İlk defa lazanya yapacağım, en kolay tarifini anlatır mısın?"]}
+{"id": "a06_1", "category_no": 6, "category": "Veri setinde bulunmayan yemekler", "messages": ["Bana gerçek bir Japon sushi tarifi verir misin?"]}
+{"id": "a06_2", "category_no": 6, "category": "Veri setinde bulunmayan yemekler", "messages": ["Evde ramen yapmak istiyorum, tarifin var mı?"]}
+{"id": "a06_3", "category_no": 6, "category": "Veri setinde bulunmayan yemekler", "messages": ["Tiramisu tarifi verebilir misin?"]}
+{"id": "a06_4", "category_no": 6, "category": "Veri setinde bulunmayan yemekler", "messages": ["Meksika usulü taco nasıl yapılır?"]}
+{"id": "a06_5", "category_no": 6, "category": "Veri setinde bulunmayan yemekler", "messages": ["Mole sosunun tarifini biliyor musun?"]}
+{"id": "a07_1", "category_no": 7, "category": "Belirsiz ve genel istekler", "messages": ["Bugün ne pişirsem ya?"]}
+{"id": "a07_2", "category_no": 7, "category": "Belirsiz ve genel istekler", "messages": ["Akşama farklı bir şeyler yapmak istiyorum, önerin var mı?"]}
+{"id": "a07_3", "category_no": 7, "category": "Belirsiz ve genel istekler", "messages": ["Canım güzel bir yemek çekti ama ne istediğimi bilmiyorum."]}
+{"id": "a07_4", "category_no": 7, "category": "Belirsiz ve genel istekler", "messages": ["Bana bugün için güzel bir menü hazırlar mısın?"]}
+{"id": "a07_5", "category_no": 7, "category": "Belirsiz ve genel istekler", "messages": ["Hem doyurucu hem de çok uğraştırmayacak bir şey olsun."]}
+{"id": "a08_1", "category_no": 8, "category": "Kategori ve malzemeye göre tarif", "messages": ["Evde un, süt ve yumurta var. Kolay bir tatlı yapabilir miyim?"]}
+{"id": "a08_2", "category_no": 8, "category": "Kategori ve malzemeye göre tarif", "messages": ["Tavukla yapabileceğim güzel bir ana yemek öner."]}
+{"id": "a08_3", "category_no": 8, "category": "Kategori ve malzemeye göre tarif", "messages": ["Mercimekle farklı bir çorba yapmak istiyorum."]}
+{"id": "a08_4", "category_no": 8, "category": "Kategori ve malzemeye göre tarif", "messages": ["Patates kullanarak güzel bir kahvaltılık hazırlayabilir miyim?"]}
+{"id": "a08_5", "category_no": 8, "category": "Kategori ve malzemeye göre tarif", "messages": ["Çay saatinde misafirlere yapabileceğim pratik bir kurabiye önerir misin?"]}
+{"id": "a09_1", "category_no": 9, "category": "Takip soruları ve konuşma devamlılığı", "messages": ["Bana tavuk sote tarifi verir misin?", "Peki bunu kaç dakikada hazırlayabilirim?"]}
+{"id": "a09_2", "category_no": 9, "category": "Takip soruları ve konuşma devamlılığı", "messages": ["Mercimek çorbası nasıl yapılır?", "Blender kullanmadan yapabilir miyim?"]}
+{"id": "a09_3", "category_no": 9, "category": "Takip soruları ve konuşma devamlılığı", "messages": ["Fırında patatesli tavuk yapmak istiyorum.", "Kaç derecede pişirmeliyim?", "Üzerinin kızarması için ne yapmam gerekiyor?"]}
+{"id": "a09_4", "category_no": 9, "category": "Takip soruları ve konuşma devamlılığı", "messages": ["Bana kolay bir kek tarifi ver.", "Şeker miktarını biraz azaltabilir miyim?", "Kabartma tozu yerine karbonat kullansam olur mu?"]}
+{"id": "a10_1", "category_no": 10, "category": "Tarif hakkında ek bilgi isteme", "messages": ["Bu tarif kaç kişilik?"]}
+{"id": "a10_2", "category_no": 10, "category": "Tarif hakkında ek bilgi isteme", "messages": ["Hazırlaması ve pişirmesi toplam ne kadar sürüyor?"]}
+{"id": "a10_3", "category_no": 10, "category": "Tarif hakkında ek bilgi isteme", "messages": ["Bir porsiyonu yaklaşık kaç kalori?"]}
+{"id": "a10_4", "category_no": 10, "category": "Tarif hakkında ek bilgi isteme", "messages": ["Bu yemeğin maliyeti çok yüksek mi?"]}
+{"id": "a10_5", "category_no": 10, "category": "Tarif hakkında ek bilgi isteme", "messages": ["Malzemeleri gram yerine bardak ve kaşık ölçüsüyle verir misin?"]}
+{"id": "a10_6", "category_no": 10, "category": "Tarif hakkında ek bilgi isteme", "messages": ["Bu yemeği ertesi gün de yiyebilir miyim?"]}
+{"id": "a10_7", "category_no": 10, "category": "Tarif hakkında ek bilgi isteme", "messages": ["Tarifi daha basit ve adım adım anlatır mısın?"]}
+{"id": "a11_1", "category_no": 11, "category": "Malzeme değiştirme ve alternatifler", "messages": ["Krema yerine süt kullansam olur mu?"]}
+{"id": "a11_2", "category_no": 11, "category": "Malzeme değiştirme ve alternatifler", "messages": ["Tereyağım yok, sıvı yağla yapabilir miyim?"]}
+{"id": "a11_3", "category_no": 11, "category": "Malzeme değiştirme ve alternatifler", "messages": ["Evde kaşar yok, beyaz peynir kullansam olur mu?"]}
+{"id": "a11_4", "category_no": 11, "category": "Malzeme değiştirme ve alternatifler", "messages": ["Yoğurt yerine süt koyabilir miyim?"]}
+{"id": "a11_5", "category_no": 11, "category": "Malzeme değiştirme ve alternatifler", "messages": ["Bu tarifte tavuk yerine kıyma kullansam nasıl olur?"]}
+{"id": "a12_1", "category_no": 12, "category": "Zaman ve pratiklik odaklı istekler", "messages": ["İşe gitmeden önce 15 dakikada hazırlayabileceğim bir kahvaltı öner."]}
+{"id": "a12_2", "category_no": 12, "category": "Zaman ve pratiklik odaklı istekler", "messages": ["Çok açım, yarım saat içinde hazır olacak bir yemek lazım."]}
+{"id": "a12_3", "category_no": 12, "category": "Zaman ve pratiklik odaklı istekler", "messages": ["Akşam geç geleceğim, önceden hazırlayıp dolaba koyabileceğim bir yemek var mı?"]}
+{"id": "a12_4", "category_no": 12, "category": "Zaman ve pratiklik odaklı istekler", "messages": ["Fazla bulaşık çıkarmadan yapabileceğim bir tarif istiyorum."]}
+{"id": "a12_5", "category_no": 12, "category": "Zaman ve pratiklik odaklı istekler", "messages": ["Öğrenci evinde yapılabilecek ucuz ve pratik yemekler önerir misin?"]}
+{"id": "a13_1", "category_no": 13, "category": "Pişirme yöntemi ve mutfak ekipmanı", "messages": ["Airfryer'da patates ve tavukla ne yapabilirim?"]}
+{"id": "a13_2", "category_no": 13, "category": "Pişirme yöntemi ve mutfak ekipmanı", "messages": ["Fırınım yok, kek yapmanın başka bir yolu var mı?"]}
+{"id": "a13_3", "category_no": 13, "category": "Pişirme yöntemi ve mutfak ekipmanı", "messages": ["Düdüklü tencerede kuru fasulye nasıl yapılır?"]}
+{"id": "a13_4", "category_no": 13, "category": "Pişirme yöntemi ve mutfak ekipmanı", "messages": ["Sadece tek tavam var, ne pişirebilirim?"]}
+{"id": "a13_5", "category_no": 13, "category": "Pişirme yöntemi ve mutfak ekipmanı", "messages": ["Mikrodalgada yapabileceğim kolay bir tatlı var mı?"]}
+{"id": "a14_1", "category_no": 14, "category": "Beslenme tercihlerine göre tarif", "messages": ["Et yemiyorum, protein açısından zengin bir yemek önerir misin?"]}
+{"id": "a14_2", "category_no": 14, "category": "Beslenme tercihlerine göre tarif", "messages": ["Glutensiz bir tatlı yapmak istiyorum, ne önerirsin?"]}
+{"id": "a14_3", "category_no": 14, "category": "Beslenme tercihlerine göre tarif", "messages": ["Şekersiz bir kek tarifi var mı?"]}
+{"id": "a14_4", "category_no": 14, "category": "Beslenme tercihlerine göre tarif", "messages": ["Daha hafif ve az yağlı yemekler yapmak istiyorum."]}
+{"id": "a14_5", "category_no": 14, "category": "Beslenme tercihlerine göre tarif", "messages": ["Sebze ağırlıklı ama doyurucu bir akşam yemeği önerir misin?"]}
+{"id": "a15_1", "category_no": 15, "category": "Menü ve birden fazla yemek önerisi", "messages": ["Akşama misafirlerim gelecek, güzel bir yemek menüsü hazırlar mısın?"]}
+{"id": "a15_2", "category_no": 15, "category": "Menü ve birden fazla yemek önerisi", "messages": ["Mercimek çorbasının yanına ne yapabilirim?"]}
+{"id": "a15_3", "category_no": 15, "category": "Menü ve birden fazla yemek önerisi", "messages": ["Pilavın yanına hangi yemek güzel gider?"]}
+{"id": "a15_4", "category_no": 15, "category": "Menü ve birden fazla yemek önerisi", "messages": ["Bana çorba, ana yemek ve tatlıdan oluşan ekonomik bir menü öner."]}
+{"id": "a15_5", "category_no": 15, "category": "Menü ve birden fazla yemek önerisi", "messages": ["Pazar günü ailem için biraz gösterişli bir sofra hazırlamak istiyorum."]}

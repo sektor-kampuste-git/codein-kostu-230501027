@@ -13,7 +13,7 @@ from recipe_assistant.llm.analysis import ConversationState, QueryAnalyzer, foll
 from recipe_assistant.ingest.ingredients import tr_lower
 from recipe_assistant.llm.answer import (ALLERGY_NOTE, ALLERGY_RE, NO_CALORIE_NOTE, OUT_OF_SCOPE, UNCLEAR_ALLERGY_NOTE, UNKNOWN_NOTE, Answer,
                                          GroundedAnswerer, names_dish)
-from recipe_assistant.retrieval.base import CoverageIndex, Hit, Retriever, TitleIndex, Vocabulary
+from recipe_assistant.retrieval.base import CoverageIndex, Hit, NoRetriever, Retriever, TitleIndex, Vocabulary
 from recipe_assistant.retrieval.hybrid import STRONG_TITLE, HybridRetriever
 from recipe_assistant.retrieval.lexicon import GENERIC_OF
 from recipe_assistant.retrieval.query_parser import ParsedQuery, fold, is_category_word, is_noun_like, is_stop
@@ -100,7 +100,8 @@ class RecipeAssistant:
         leading = self._swap_dish(message, a) if a.swap else self._leading_dish(message, a.query) if substitution else None
         if a.swap and not no_context:
             self._swap_target(message, a, state, leading)
-        if no_context and (RECIPE_REF_RE.search(tr_lower(message))
+        many = len(a.query.ingredients) >= 3  # malzemelerini sayan mesajda 'bu tarif' geçse de istek malzemeyle aramadır
+        if no_context and (RECIPE_REF_RE.search(tr_lower(message)) and not many
                            or ((substitution or a.swap) and not leading and not (a.swap and a.query.categories))):
             # bağlamsız 'bu tarif…' ya da ikame ('kaşar yok, beyaz peynir kullansam olur mu?'): arama yapılmaz,
             # hangi tarif olduğu sorulur ('bulunamadı' ya da ilgisiz tarif listesi verilmez)
@@ -122,8 +123,7 @@ class RecipeAssistant:
             question = name_ordinal(message, title) if title else message
             hits = self._cards(hits, a.query, state)
             ans = self.answerer.answer(question, hits, a.intent, a.dish_name)
-            if a.swap:
-                ans = self._warn_excluded(ans, a.target_recipe_id, state)
+            ans = self._warn_excluded(ans, a.target_recipe_id, state)
             state.active_recipe_id, state.chosen = a.target_recipe_id, True
             return Turn(ans, hits, a.intent, a.source)
         if a.swap and leading and (rid := self._dish_despite_exclusion(leading, state)):
@@ -455,15 +455,21 @@ def build_assistant(conn: psycopg.Connection, analyzer: QueryAnalyzer, answerer:
                            vocabulary=hybrid.keyword, relax=parser.relax if parser else None)
 
 
-def build_hybrid(conn: psycopg.Connection) -> HybridRetriever:
-    """Ayar bölümünde seçilmiş ağırlık/eşikle hibrit getirici (bge-m3 GPU varsa)."""
+def _semantic(conn: psycopg.Connection) -> Retriever:
+    """bge-m3 ile anlamsal getirici (GPU varsa); içe aktarmalar yalnızca anlam araması açıkken yapılır."""
     from recipe_assistant.embedding import SentenceTransformerEmbedder
+    from recipe_assistant.retrieval.semantic import SemanticRetriever
+
+    return SemanticRetriever(conn, SentenceTransformerEmbedder(config.embedding_model()))
+
+
+def build_hybrid(conn: psycopg.Connection, semantic: bool | None = None) -> HybridRetriever:
+    """Ayar bölümünde seçilmiş ağırlık/eşikle hibrit getirici. `semantic`: anlam araması (None: SEMANTIC_SEARCH ayarı)."""
     from recipe_assistant.retrieval.hybrid import Weights
     from recipe_assistant.retrieval.keyword import KeywordRetriever
-    from recipe_assistant.retrieval.semantic import SemanticRetriever
     from recipe_assistant.retrieval.structured import StructuredMatcher
     from recipe_assistant.retrieval.title import TitleMatcher
 
     return HybridRetriever(StructuredMatcher(conn), KeywordRetriever(conn),
-                           SemanticRetriever(conn, SentenceTransformerEmbedder(config.embedding_model())),
+                           _semantic(conn) if (config.semantic_search() if semantic is None else semantic) else NoRetriever(),
                            TitleMatcher(conn), Weights(**config.HYBRID_WEIGHTS), "weighted", config.HYBRID_THRESHOLD)

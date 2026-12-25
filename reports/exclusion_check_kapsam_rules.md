@@ -4,8 +4,8 @@ Sözlüğe göre: sonuç tarifinin eşlenmiş kanoniklerinde dışlanan malzeme.
 
 | set | sözlüğe göre: ihlalli sonuç / sonuç | soru | ham metne göre: ihlalli sonuç | soru |
 |---|---|---|---|---|
-| ahmet | 0/50 | 0/7 | 1/50 | 1/7 |
-| ahmet2 | 0/50 | 0/5 | 0/50 | 0/5 |
+| kullanici1 | 0/50 | 0/7 | 1/50 | 1/7 |
+| kullanici2 | 0/50 | 0/5 | 0/50 | 0/5 |
 | pool_dev | 0/110 | 0/11 | 7/110 | 4/11 |
 | pool_test | 0/166 | 0/17 | 5/166 | 4/17 |
 | pool_deepseek | 0/40 | 0/5 | 1/40 | 1/5 |
@@ -21,7 +21,7 @@ Yalnızca ham metne göre görülenler (iki denetimin farkı):
 
 | set | soru | tarif | satır / ad | sözcük |
 |---|---|---|---|---|
-| ahmet | a03_2 | firinda-taze-soganli-kasarli-ekmek-a50770d4 | Fırında Taze Soğanlı Kaşarlı Ekmek | soganli |
+| kullanici1 | a03_2 | firinda-taze-soganli-kasarli-ekmek-a50770d4 | Fırında Taze Soğanlı Kaşarlı Ekmek | soganli |
 | pool_dev | cp03 | taze-sogan-salatasi-59f929eb | Taze Soğan Salatası | sogan |
 | pool_dev | gm03 | yumurtasiz-mozaik-pasta-7c4c1a39 | 200 ml süt kreması | sut |
 | pool_dev | gm03 | kahveli-kurabiye-e46030a9 | 80 gr bitter ya da sütlü çikolata | sutlu |

@@ -13,7 +13,7 @@ def main() -> None:
         "# Tarif dışı (ipucu/teknik) aday kayıtlar",
         "",
         f"{len(hits)} / {len(recs)} kayıt başlık kuralıyla işaretlendi (`recipes.is_tip_candidate`). "
-        "Hiçbiri silinmedi; retrieval'da dışlanıp dışlanmayacağına Ahmet karar verecek.",
+        "Hiçbiri silinmedi; retrieval'da dışlanıp dışlanmayacağına proje sahibi karar verecek.",
         "",
         f"Kural (`src/recipe_assistant/ingest/tips.py`): `{TIP_RE.pattern}`",
         "",

@@ -1,6 +1,6 @@
-# DeepSeek son kontrol seti — kör etiket önerisi (tartışmalı 13 madde Ahmet'çe incelendi, 2026-12-23)
+# DeepSeek son kontrol seti — kör etiket önerisi (tartışmalı 13 madde elle incelendi, 2026-12-23)
 
-Sorular `data/eval/pool_deepseek.jsonl` (39; `pool_raw/deepseek.txt`, 511a589). **Son kontrol seti:** sistem bu sorularla çalıştırılmadan etiketlendi; kod etiketlemeden önce `deepseek-code` (ac766d8) ile donduruldu. **Etiketleri Ahmet incelemedi**; Ahmet onay beklemeden ölçüme geçme izni verdi. Belirsiz kararlar aşağıda ölçümden önce yazıldı ve sonuç görüldükten sonra değiştirilmeyecek. Kabul listeleri yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla hesaplandı (havuz yarılarıyla aynı şema). **Not:** bazı sorular önceki havuzdaki kalıplara benziyor (karnıyarık kızartmadan, makarna sosu, mantı hamuru, glutensiz); bu sorulardaki sonuç tam bağımsız sayılmamalı.
+Sorular `data/eval/pool_deepseek.jsonl` (39; `pool_raw/deepseek.txt`, 511a589). **Son kontrol seti:** sistem bu sorularla çalıştırılmadan etiketlendi; kod etiketlemeden önce `deepseek-code` (ac766d8) ile donduruldu. **Etiketleri elle incelenmedi**; onay beklemeden ölçüme geçme izni verdi. Belirsiz kararlar aşağıda ölçümden önce yazıldı ve sonuç görüldükten sonra değiştirilmeyecek. Kabul listeleri yalnızca veritabanında başlık / zorunlu malzeme / kategori kuralıyla hesaplandı (havuz yarılarıyla aynı şema). **Not:** bazı sorular önceki havuzdaki kalıplara benziyor (karnıyarık kızartmadan, makarna sosu, mantı hamuru, glutensiz); bu sorulardaki sonuç tam bağımsız sayılmamalı.
 
 | kategori | soru | answer | refuse | clarify | out_of_scope |
 |---|---|---|---|---|---|
@@ -99,9 +99,9 @@ Sorular `data/eval/pool_deepseek.jsonl` (39; `pool_raw/deepseek.txt`, 511a589). 
 | ds27 | Kıyma var ama soğan yok, olur mu | answer / clarify | 280: Acem Köftesi; Akçaabat Köftesi; Anne Köftesi | kıymalı; soğan eksik (dışlama değil) — **tartışmalı:** 'soğan yok' eksik malzemedir; soğansız tarif istenmiyor |
 | ds35 | Krem şanti yerine ne kullanabilirim | clarify / out_of_scope | 0 | bağlamsız ikame (krem şanti): hangi tarif olduğunu sormalı |
 
-## Tartışmalı maddeler (Ahmet'in kararı)
+## Tartışmalı maddeler (proje kararı)
 
-**Ahmet'in kararları (2026-12-23, ölçümden sonra):** ds03 değişti; ds01, ds05, ds06, ds10, ds11, ds18, ds19, ds24, ds26,
+**Proje kararları (2026-12-23, ölçümden sonra):** ds03 değişti; ds01, ds05, ds06, ds10, ds11, ds18, ds19, ds24, ds26,
 ds27, ds28, ds29 aynen kaldı (ds10 ve ds26 sonuçta kalır, "önceki havuzdakine benzer kalıp" notu durur).
 ds03'ün yeni etiketi: karnabahar hariç tutulan malzeme, karnabaharlı tarif önermek yanlış; kabul edilen davranış yine
 clarify / out_of_scope / answer. Karnabaharsız tarif kümesi neredeyse bütün veri olduğundan ds03 nDCG/MRR'ye katılmaz,

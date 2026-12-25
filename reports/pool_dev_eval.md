@@ -4,10 +4,10 @@
 sayılır. Projenin bağımsız sonucu kilitli test yarısıdır (`pool_test.jsonl`; okunmadı, ölçülmedi).
 
 - Sorular `data/eval/pool_dev.jsonl` (60; Gemini, Copilot ve ChatGPT'den 20'şer; bölme `docs/havuz_bolme.md`).
-- Etiketler `data/eval/pool_dev_labels.jsonl`: Ahmet 2026-12-21'de onayladı ("Etiketler tamam"), donduruldu (b6f8bbc,
+- Etiketler `data/eval/pool_dev_labels.jsonl`: 2026-12-21'de elle onaylandı ("Etiketler tamam"), donduruldu (b6f8bbc,
   `55dafbc1…`). Gözden geçirme: `reports/pool_dev_review.md`.
 - Ölçüm: 2026-12-21, kod 5a76ed5, LLM'siz (kural tabanlı analiz). Komut:
-  `scripts/eval_llm.py --ahmet none --set pool_dev`. Tablo: `reports/pool_dev_eval_table.md`. Ham sonuçlar:
+  `scripts/eval_llm.py --labeled none --set pool_dev`. Tablo: `reports/pool_dev_eval_table.md`. Ham sonuçlar:
   `reports/llm_runs/pool_dev_rules.jsonl`.
 - LLM'li ölçüm henüz yapılmadı (Groq kotası; devam komutu `docs/kaldigimiz_yer.md`).
 
@@ -91,7 +91,7 @@ Getirme hatası (ilk 5'te doğru tarif yok ya da hariç tutulan malzeme var):
 3. **Bilinmeyen sözcük reddinin daraltılması:** (a) durak ve dolgu sözcükleri ekli biçimleriyle tanınsın ("fikirleri",
    "doyurucu", "koymalık" gibi niteleyiciler); (b) kategori ya da hariç tutma sinyali varken tek bir bilinmeyen
    niteleyici sözcük reddi tetiklemesin. gm33, gp18, gp28. **Risk:** veride olmayan yemeklerin reddi (S6)
-   zayıflayabilir; v1 ve iki Ahmet setinde S6 ayrıca kontrol edilmeli.
+   zayıflayabilir; v1 ve iki kullanıcı setinde S6 ayrıca kontrol edilmeli.
 4. **Yemek adı öbeği önceliği:** "X tarifi" ya da bir başlıktaki iki sözcüklü öbek ("krem karamel", "mantı",
    "cheesecake") malzeme eşlemesinden önce yemek adı olarak denensin; niteleyiciler ("fırınsız", "hamuru",
    "salçası az") başlık eşleşmesini düşürmesin. cp16, gm31, gp15, gm19.
@@ -150,16 +150,16 @@ Kaynak kırılımı (son): Gemini nDCG@5 0,395 → 0,626; Copilot 0,463 → 0,59
 | set | ölçüt | önce | son | veride olmayan yemekte ret |
 |---|---|---|---|---|
 | v1 test (61) | nDCG@5 / MRR | 0,850 / 0,921 | 0,850 / 0,921 | S6 %100 → %100 |
-| Ahmet 1 (76) | nDCG@5 / davranış | 0,641 / %100 | 0,641 / %100 | S6 %100 → %100; kategori 5/5 → 5/5 |
-| Ahmet 2 (45) | nDCG@5 / davranış | 0,701 / %95,6 | 0,712 / %97,8 | S6 %100 → %100; kategori 2/3 → 3/3 (ratatouille) |
+| kullanıcı 1 (76) | nDCG@5 / davranış | 0,641 / %100 | 0,641 / %100 | S6 %100 → %100; kategori 5/5 → 5/5 |
+| kullanıcı 2 (45) | nDCG@5 / davranış | 0,701 / %95,6 | 0,712 / %97,8 | S6 %100 → %100; kategori 2/3 → 3/3 (ratatouille) |
 
-Önceki ölçümler: Ahmet 1 `ahmet_eval_table_fix5.md`, Ahmet 2 `ahmet2_eval_table_fix1.md`; son: `ahmet_eval_table_fix7.md`,
-`ahmet2_eval_table_fix3.md`. Testler: 465.
+Önceki ölçümler: kullanıcı 1 `kullanici1_eval_table_fix5.md`, kullanıcı 2 `kullanici2_eval_table_fix1.md`; son: `kullanici1_eval_table_fix7.md`,
+`kullanici2_eval_table_fix3.md`. Testler: 465.
 
 ## LLM'li, geliştirme seti (düzeltme sonrası kod) — **kirli / iyimser**
 
 2026-12-21, kod 83e5b82 (düzeltmelerin hepsi dahil), Groq `qwen/qwen3.8-27b`. 51 soru sabah, kalan 9 soru öğleden sonra
-aynı kod ve komutla (`eval_llm.py --ahmet qwen/qwen3.8-27b --set pool_dev --tag _fix2`); biten sorular yeniden
+aynı kod ve komutla (`eval_llm.py --labeled qwen/qwen3.8-27b --set pool_dev --tag _fix2`); biten sorular yeniden
 ölçülmedi. Tablo: `reports/pool_dev_eval_table_fix2.md`; ham: `reports/llm_runs/pool_dev_fix2_qwen_qwen3.8-27b.jsonl`.
 Düzeltme öncesi kodla LLM'li ölçüm yapılmadı.
 
@@ -214,21 +214,21 @@ Her biri önce testle (`tests/test_llm_path_fixes.py`, havuz sorularından farkl
 
 ### Ölçüm düzeltmesinin etkisi (LLM'siz)
 
-Davranış ve ret oranları değişmedi; değişen, puanlanan sıranın yanıtta görülen sıra olması. Ahmet setlerinde bazı
+Davranış ve ret oranları değişmedi; değişen, puanlanan sıranın yanıtta görülen sıra olması. kullanıcı setlerinde bazı
 yanıtlar zaten başlık eşleşmesiyle öne alınmış bir tarifle başlıyordu; bu artık ölçülüyor:
 
 | set | ölçüt | önce (eski ölçüm) | sonra (yanıt sırası) | değişen sorular |
 |---|---|---|---|---|
 | v1 test (61) | nDCG@5 / MRR | 0,850 / 0,921 | 0,850 / 0,921 | v1 ölçümü getiriciyi doğrudan çağırır, asistan katmanını kullanmaz: değişmez |
-| Ahmet 1 (76) | nDCG@5 / MRR | 0,641 / 0,715 | **0,624 / 0,689** | a02_2 ("Kıymam var…" → Kıyma Paçası öne), a02_3 ve a04_4 (makarna sosu → Makarna Pizza öne), a05_4 |
-| Ahmet 2 (45) | nDCG@5 / MRR | 0,712 / 0,799 | **0,703 / 0,796** | b08_1 (revani → İrmikli Kek öne), b13_1 (tost → Ekmek öne) |
+| kullanıcı 1 (76) | nDCG@5 / MRR | 0,641 / 0,715 | **0,624 / 0,689** | a02_2 ("Kıymam var…" → Kıyma Paçası öne), a02_3 ve a04_4 (makarna sosu → Makarna Pizza öne), a05_4 |
+| kullanıcı 2 (45) | nDCG@5 / MRR | 0,712 / 0,799 | **0,703 / 0,796** | b08_1 (revani → İrmikli Kek öne), b13_1 (tost → Ekmek öne) |
 | Geliştirme yarısı (60) | nDCG@5 / MRR | 0,675 / 0,773 | **0,729 / 0,878** | cp16 cheesecake, gm31 mantı, gm19 kısır, gp15 krem karamel: doğru tarif artık ölçülüyor |
 
-Ret kontrolü: veride olmayan yemekte ret Ahmet 1 %100 → %100, Ahmet 2 %100 → %100, geliştirme yarısı %88,9 → %88,9;
-davranış uyumu Ahmet 1 %100, Ahmet 2 %97,8, geliştirme yarısı %98,3 (hepsi değişmedi). Geliştirme yarısında yanlış ret
-%7,4 → %0. Testler: 473. Tablolar: `ahmet_eval_table_fix8.md`, `ahmet2_eval_table_fix4.md`, `pool_dev_eval_table_fix3.md`.
+Ret kontrolü: veride olmayan yemekte ret kullanıcı 1 %100 → %100, kullanıcı 2 %100 → %100, geliştirme yarısı %88,9 → %88,9;
+davranış uyumu kullanıcı 1 %100, kullanıcı 2 %97,8, geliştirme yarısı %98,3 (hepsi değişmedi). Geliştirme yarısında yanlış ret
+%7,4 → %0. Testler: 473. Tablolar: `kullanici1_eval_table_fix8.md`, `kullanici2_eval_table_fix4.md`, `pool_dev_eval_table_fix3.md`.
 
-Ahmet setlerinde görünen düşüş, başlık eşleşmesiyle öne alınan tarifin kabul listesinde olmadığı yanıtlardır
+kullanıcı setlerinde görünen düşüş, başlık eşleşmesiyle öne alınan tarifin kabul listesinde olmadığı yanıtlardır
 (ör. "makarna sosu" → Makarna Pizza). Bu davranış eskiden de vardı, ölçülmüyordu; düzeltilmedi.
 
 ### LLM el kontrolleri (tek soru, 2026-12-21)

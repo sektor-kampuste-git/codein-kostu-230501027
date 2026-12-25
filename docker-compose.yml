@@ -30,6 +30,7 @@ services:
       - ./models:/app/models  # embedding modeli imaja gömülmez; yoksa ilk çalıştırmada buraya indirilir
       - ./data/raw:/app/data/raw
       - ./data/processed:/app/data/processed
+      - ./traces:/app/traces
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
       interval: 15s

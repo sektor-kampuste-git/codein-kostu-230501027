@@ -1,0 +1,20 @@
+# Canlı adres imajı (ör. Render ücretsiz plan, 512 MB): anlam araması kapalı, embedding modeli ve torch yok.
+# Sırlar imaja girmez; sunucuda ortam değişkeni olarak verilir: DATABASE_URL, GROQ_API_KEY.
+FROM python:3.14-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    SEMANTIC_SEARCH=off DB_CONNECT_TIMEOUT=30 PORT=8000
+WORKDIR /app
+
+COPY requirements-deploy.txt .
+RUN pip install --no-cache-dir -r requirements-deploy.txt
+
+COPY src ./src
+COPY data/dictionary ./data/dictionary
+
+RUN useradd --create-home --uid 1000 app && mkdir /app/traces && chown app /app/traces
+USER app
+
+EXPOSE 8000
+# Barındırıcı portu PORT ile verir; exec: durdurma sinyali doğrudan sunucuya gider
+CMD ["sh", "-c", "exec python -m uvicorn recipe_assistant.api.main:build --factory --host 0.0.0.0 --port $PORT"]

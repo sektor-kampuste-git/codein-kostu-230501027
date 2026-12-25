@@ -7,6 +7,9 @@
 data/raw/
 data/processed/
 
+# Tur izleri (config.TRACES_DIR)
+traces/
+
 # Araç çıktıları
 __pycache__/
 .pytest_cache/
@@ -14,3 +17,6 @@ graphify-out/
 
 # İndirilen embedding modelleri (config.MODELS_DIR)
 models/
+
+# Elle puanlama sayfası (scripts/build_judge_page.py)
+.gecici_hakem/
