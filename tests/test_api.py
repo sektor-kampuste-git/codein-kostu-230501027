@@ -144,6 +144,7 @@ def test_session_carries_state_and_reset_starts_new():
 def test_validation_and_length_limit():
     c, llm = make([])
     assert c.post("/api/chat", json={"message": ""}).status_code == 422
+    assert c.post("/api/chat", json={"message": " \n\t "}).status_code == 422
     assert c.post("/api/chat", json={"message": "x" * 501}).status_code == 422
     assert c.post("/api/chat", json={"session_id": "s" * 65, "message": "a"}).status_code == 422
     assert c.post("/api/session/reset", json={}).status_code == 422
@@ -254,3 +255,20 @@ def test_concurrent_chat_requests_are_not_serialized():
     for t in threads:
         t.join()
     assert codes == [200] * 4 and peak[0] > 1 and time.perf_counter() - t0 < 1.0, (codes, peak[0])
+
+
+def test_security_headers_on_every_response():
+    """Sayfa, statik dosya, API, hata ve 500 yanıtlarında başlıklar var; HSTS yalnızca https isteğinde."""
+    class Boom:
+        def respond(self, *a, **k):
+            raise RuntimeError("gizli")
+    c = TestClient(create_app(ChatService(None, Boom()), InMemorySessionStore(10, 2), lambda: None), raise_server_exceptions=False)
+    replies = [c.get("/"), c.get("/static/chat.js"), c.get("/yok"), c.get("/favicon.ico"), c.post("/api/chat", json={"message": ""}),
+               c.post("/api/chat", json={"message": "çorba"})]
+    assert [r.status_code for r in replies] == [200, 200, 404, 200, 422, 500]
+    for r in replies:
+        assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-frame-options"] == "DENY"
+        assert r.headers["referrer-policy"] == "same-origin" and "default-src 'self'" in r.headers["content-security-policy"]
+        assert "strict-transport-security" not in r.headers
+    assert replies[0].headers["content-security-policy"].count("'sha256-") == 2
+    assert "strict-transport-security" in c.get("/", headers={"X-Forwarded-Proto": "https"}).headers

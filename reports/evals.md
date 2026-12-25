@@ -1,4 +1,4 @@
-# Değerlendirme (2026-12-25 11:22)
+# Değerlendirme (2026-12-25 12:47)
 
 LLM'siz hat, anlam araması açık. Toplam N = 658, geçen 623 (%94.7). Setler geliştirme sırasında görüldü: sonuç iyimserdir.
 

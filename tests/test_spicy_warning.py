@@ -149,3 +149,11 @@ def test_diabetes_warns_about_other_sugar_sources(message, lines, found):
 def test_diabetes_drops_llm_assurance(told, shown):
     """Hakem örneği 15: 'şeker hastasına uygun' güvencesi silinir, 'şeker içermez' yalnızca eklenmiş şeker için söylenir."""
     assert nut_reply("Şeker hastasıyım", [], ["süt"], answer=told).answer == shown
+
+
+def test_ingredient_list_phrase_word_order():
+    """'kuruyemiş içermeyen' sıfatında dayanak malzeme adından önce yazılır; zaten yazılmışsa yinelenmez."""
+    from recipe_assistant.llm.answer import drop_assurance
+    assert drop_assurance("İşte kuruyemiş içermeyen tarifler:") == "İşte malzeme listesine göre kuruyemiş içermeyen tarifler:"
+    for told in ("Kek malzeme listesine göre süt içermez.", "Kek malzeme listesine göre içermez."):
+        assert drop_assurance(told) == told

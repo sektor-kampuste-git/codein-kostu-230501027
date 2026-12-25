@@ -197,3 +197,14 @@ def test_category_inheritance_only_for_refinements(parser, message, inherit):
 def test_detail_followup_with_kitchen_filler_words(parser, message, followup):
     s = ConversationState(last_recipe_ids=["asure-1"], active_recipe_id="asure-1")
     assert (RuleAnalyzer(parser).analyze(message, s).intent == "followup") is followup
+
+
+def test_llm_analysis_validators():
+    """Boş arama cümlesi reddedilir, boş yemek adı None olur, boş malzeme adları atılır; dolu değerler aynen kalır."""
+    from pydantic import ValidationError
+    from recipe_assistant.llm.analysis import LLMAnalysis
+    with pytest.raises(ValidationError):
+        LLMAnalysis(standalone_query="  ", intent="recipe")
+    a = LLMAnalysis(standalone_query="muhallebi tarifi", intent="recipe", dish_name=" ", ingredients=["süt", " "])
+    assert (a.dish_name, a.ingredients) == (None, ["süt"])
+    assert LLMAnalysis(standalone_query="x", intent="recipe", dish_name="Muhallebi").dish_name == "Muhallebi"

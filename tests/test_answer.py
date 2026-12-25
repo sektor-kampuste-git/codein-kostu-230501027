@@ -836,3 +836,25 @@ def test_cut_answer_of_overlong_recipe_has_one_note():
     llm = FakeLLMClient([LLMResponse("Karıştırın [uzun-1]. Sonra", truncated=True)])
     text = GroundedAnswerer(llm, Long()).answer("tarif", [Hit("uzun-1", 1.0)], "recipe").text
     assert text.count("Nasıl yapılır") == 1
+
+
+@pytest.mark.parametrize("said,want", [
+    ("Patates elinde, evde tereyağı olduğunu varsayarak şu tarifleri deneyebilirsin:", "Şu tariflere bakabilirsin:"),
+    ("Güzel seçim. Tuz ve tereyağının evde olduğunu varsaydım. Afiyet olsun.", "Güzel seçim. Afiyet olsun."),
+    ("1. **Omlet** [omlet-2]\n   * **Not:** Ekmeğin evde olduğunu varsaydım.\nSon.", "1. **Omlet** [omlet-2]\nSon."),
+    ("Tereyağının evde olduğunu varsayarak **Omlet** [omlet-2] yapabilirsin.", "**Omlet** [omlet-2]."),
+    ("Karabiber ve tuz evde olduğunu varsaydım.", None),
+    ("Tek eksik tereyağı, tuzu evde varsaydım.", None),
+    ("Tereyağını ekleyin.", None),
+])
+def test_assumption_sentence_never_names_a_missing_ingredient(said, want):
+    """Model eksik malzemeyi 'evde var' sayamaz; doğru varsayım cümlesi ve atıf kalır."""
+    from recipe_assistant.llm.answer import drop_wrong_assumption
+    assert drop_wrong_assumption(said, ["tereyağı", "ekmek"]) == (said if want is None else want)
+
+
+def test_answer_drops_assumption_about_missing():
+    """Uçtan uca: eksikte tereyağı varken 'varsayarak' cümlesi yanıta girmez."""
+    llm = FakeLLMClient(["Evde tereyağı olduğunu varsayarak şunu öneririm:\n1. **Omlet** [omlet-2]"])
+    ans = GroundedAnswerer(llm, Repo()).answer("yumurtam var", [Hit("omlet-2", 1.0, matched=["yumurta"], missing=["tereyağı"])], "ingredients")
+    assert "varsay" not in ans.text and "[omlet-2]" in ans.text and "eksik: tereyağı" in ans.text

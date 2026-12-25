@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 MAX_MESSAGE = 500
 RECIPE_ID_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"  # veri hattının ürettiği kimlik biçimi (slug + özet)
@@ -15,6 +15,13 @@ class ChatRequest(BaseModel):
 
     session_id: str | None = Field(default=None, max_length=64)
     message: str = Field(min_length=1, max_length=MAX_MESSAGE)
+
+    @field_validator("message")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("mesaj boş")
+        return v
 
 
 class RecipeOut(BaseModel):

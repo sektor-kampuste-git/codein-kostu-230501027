@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 
 from recipe_assistant.config import LLM_ANSWER_MAX_TOKENS, LLM_LEAD_STEPS_CHARS, LLM_STEPS_CHARS
 from recipe_assistant.db.recipes import RecipeCard, RecipeSource
+from recipe_assistant.ingest.ingredients import tr_lower
 from recipe_assistant.llm import LLMClient, LLMError
 from recipe_assistant.retrieval.base import Hit
 from recipe_assistant.retrieval.lexicon import GENERIC_OF
@@ -136,6 +137,16 @@ _ASSURANCE_RE = re.compile(r"güvenli|alerjen\w* (?:içerme|bulundurma|yok)|aler
 _NOT_ASSURED_RE = re.compile(r"değil|söyleyem|diyem|garanti|olup olmad|olmayabil|emin|kontrol", re.IGNORECASE)
 
 
+def _by_list(m: re.Match) -> str:
+    """'içermez' sözüne dayanağını ekler; sıfat biçiminde malzeme adından önce: 'malzeme listesine göre ceviz içermeyen'."""
+    word, verb = m[1] or "", m[2]
+    if re.search(r"göre (?:eklenmiş )?$", m.string[: m.start()]) or word == "göre ":
+        return m[0]
+    if verb.endswith("eyen") and word.islower():
+        return f"malzeme listesine göre {word}{verb}"
+    return f"{word}malzeme listesine göre {verb}"
+
+
 def drop_assurance(text: str) -> str:
     """Alerji ya da diyabet konuşmasında LLM'in güvence sözlerini çıkarır: 'güvenle' sözcüğü düşer, 'güvenlidir' diyen cümle silinir
     (cümledeki atıf ve tarif adı kalır), 'içermez' sözünün malzeme listesine dayandığı eklenir;
@@ -151,7 +162,28 @@ def drop_assurance(text: str) -> str:
                 part = part[:cited] + "." if cited else ""
         out.append(part)
     text = re.sub(r"\b(?<!toz )(?<!eklenmiş )şeker (?=i[çÇ]erm)", "malzeme listesine göre eklenmiş şeker ", "".join(out), flags=re.IGNORECASE)
-    return re.sub(r"(?<!göre )(?<!göre eklenmiş şeker )\b(i[çÇ]erm(?:ez|iyor|emekte|eyen))", r"malzeme listesine göre \1", text.strip())
+    return re.sub(r"(\w+ )?\b(i[çÇ]erm(?:ez|iyor|emekte|eyen))", _by_list, text.strip())
+
+
+def drop_wrong_assumption(text: str, missing: list[str]) -> str:
+    """'Evde olduğunu varsaydım' sözü eksik listesindeki bir malzeme için söylenmişse o cümleyi çıkarır: neyin var sayıldığını
+    kod belirler ve kartta yazar. Cümledeki atıflar kalır; eksiği ayrıca doğru sayan cümleye ('tek eksik tereyağı') dokunulmaz."""
+    names = "|".join(re.sub("k$", "[kğ]", re.escape(tr_lower(m.lstrip("?")))) for m in missing)
+    if not names:
+        return text
+    lines = []
+    for line in text.split("\n"):
+        out = []
+        for part in re.split(r"(?<=[.!?:])(?=\s)", line):
+            low = tr_lower(part)
+            if "varsay" in low and "eksik" not in low and re.search(rf"\b(?:{names})\w{{0,4}}\b", low):
+                cited = re.findall(r"(?:\*\*[^*\n]+\*\*\s*)?\[[a-z0-9-]+\]", part)
+                part = " " + ", ".join(cited) + "." if cited else " Şu tariflere bakabilirsin:" if part.endswith(":") else ""
+            out.append(part)
+        new = "".join(out)
+        if new == line or not re.fullmatch(r"\s*(?:\d+\.|[*-])?\s*", new):  # yalnızca madde işareti kalan satır atılır
+            lines.append(new if new == line else new.strip() if not line[:1].isspace() else new)
+    return "\n".join(lines)
 
 
 def cut_steps(steps: str, limit: int) -> str:
@@ -249,6 +281,8 @@ class GroundedAnswerer:
         else:
             ans.kind = "fallback"
         text, ans.cited_ids, ans.dropped_citations = self.check_citations(text.replace(CUT_MARK, ""), set(ids))
+        assumed = {m for h in top for m in h.assumed or ()}
+        text = drop_wrong_assumption(text, sorted({m for h in top for m in h.missing or ()} - assumed))
         heading = "Kaynak tarifler (veriden):"
         if (dish_name and not any(names_dish(c.title, dish_name) for c in cards)
                 and REFUSAL_RE.search(TAG_RE.sub("", text))):

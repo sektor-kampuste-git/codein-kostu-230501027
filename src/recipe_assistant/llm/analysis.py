@@ -59,6 +59,18 @@ class LLMAnalysis(BaseModel):
     def _strip(cls, v: list[str]) -> list[str]:
         return [x.strip() for x in v if x and x.strip()][:30]
 
+    @field_validator("standalone_query")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("arama cümlesi boş")
+        return v
+
+    @field_validator("dish_name")
+    @classmethod
+    def _blank_is_none(cls, v: str | None) -> str | None:
+        return v if v and v.strip() else None
+
 
 @dataclass
 class ConversationState:

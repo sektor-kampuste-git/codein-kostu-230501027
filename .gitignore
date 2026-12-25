@@ -20,3 +20,6 @@ models/
 
 # Elle puanlama sayfası (scripts/build_judge_page.py)
 .gecici_hakem/
+
+# Demo videosu kaydı
+.gecici_video/
