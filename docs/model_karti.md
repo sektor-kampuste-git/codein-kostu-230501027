@@ -15,7 +15,7 @@
 | **Risk sınıfı** | EU AI Act'e göre sınırlı risk, sohbet asistanı olduğu için şeffaflık yükümlülüğü |
 | **İnsan gözetimi** | Asistan yalnızca önerir, kararı kullanıcı verir. Alerjide malzeme listesi ve etiket kontrolü istenir |
 | **Güvenlik önlemleri** | Tarif seçimi ve süzgeçler kodda, kaynak kimliği denetimi, 500 karakter sınırı, model çıktısı HTML olarak basılmaz, modelin araç yetkisi yok |
-| **Maliyet** | Ücretsiz katmanda 0 dolar, liste fiyatıyla soru başına yaklaşık 0,004 dolar (tahmin) |
+| **Maliyet** | Ücretsiz katmanda 0 dolar, liste fiyatıyla soru başına ortalama 0,002 dolar |
 | **Olay yönetimi** | Hatalı alerji sonucu ya da sır sızıntısında uygulama kapatılır, anahtar yenilenir, olay ölçüm setine eklenir |
 
 ## Bilinen sınırlar

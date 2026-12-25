@@ -1,7 +1,9 @@
 # codein-kostu-230501027
 RAG mimarisi kullanılarak geliştirilen yapay zekâ destekli yemek tarifi asistanı. Kullanıcıların mevcut malzemelerine göre uygun tarifler sunar ve yemek tarifleri hakkında soruları yanıtlar.
 
-**Canlı demo ve video:** kurulum sürüyor, teslimden önce buraya eklenecek.
+**Canlı demo:** [tarif-asistani-w6lw.onrender.com](https://tarif-asistani-w6lw.onrender.com) (15 dakika kullanılmazsa uyuyor, ilk açılış bir dakikayı bulabilir)
+
+**Video (2 dakikadan kısa, sessiz, yazılı):** [tarif_asistani_demo.mp4](docs/video/tarif_asistani_demo.mp4)
 
 ## Bu proje ne yapıyor?
 
@@ -28,8 +30,8 @@ Uygulama bu beş girdiyle uçtan uca denenebilir:
 
 1. "Evde patates, yumurta ve soğan var, akşama ne yapabilirim?" Uygun tarifleri, eksikleri ve kaynakları gösterir.
 2. "Soğan olmasın" Aynı isteği soğansız sürdürür.
-3. "Kuruyemiş alerjim var, kurabiye öner" Kuruyemişli tarifleri eler ve etiket kontrolü uyarısı ekler.
-4. "Karnıyarık nasıl yapılır?" Tarifi kaynağıyla anlatır.
+3. "Kuruyemiş alerjim var, kurabiye öner" Malzeme listesinde kuruyemiş olan tarifleri eler. Kuruyemiş yalnızca yapılışta geçiyorsa kartta uyarır.
+4. "Karnıyarık nasıl yapılır?" Tarifi kaynağıyla anlatır. Dil modeli kapalıysa kartını gösterir, yapılış "Nasıl yapılır" düğmesiyle açılır.
 5. "Ramen tarifi verir misin?" Veride olmadığını söyler, uydurmaz.
 
 Boş mesaj gönderilmez, 500 karakteri aşan mesajda uyarı çıkar.
@@ -122,7 +124,7 @@ $env:PYTHONPATH = "src;scripts"
 .venv\Scripts\python.exe scripts\run_evals.py     # soru setleri, sonuç reports/evals.md
 ```
 
-Veritabanı gerektirmeyen testler ve değerlendirme vakaları her gönderimde GitHub Actions'ta da çalışır. Her model çağrısının modeli, süresi, token sayısı ve maliyeti iz kaydına yazılır, mesajın metni yazılmaz.
+Veritabanı gerektirmeyen testler ve değerlendirme vakaları her gönderimde GitHub Actions'ta da çalışır. Kurum hesabının ödeme ayarı yüzünden bu repodaki çalışmalar başlamıyor, aynı kod kendi hesabımdaki gizli kopyada testlerden geçiyor. Her model çağrısının modeli, süresi, token sayısı ve maliyeti iz kaydına yazılır, mesajın metni yazılmaz.
 
 ## Klasörler
 
@@ -180,13 +182,13 @@ Kısacası asistan ne yapması gerektiğini çoğunlukla doğru anlıyor, ama en
 
 Proje ücretsiz katmanlarla çalışıyor, ödenen tutar 0 dolar. Aşağıdaki tablo aynı kullanım ücretli olsaydı ne tutardı sorusuna cevap veriyor.
 
-| | Tahmin |
-|---|---|
-| Soru başına token | yaklaşık 2.900 girdi, 500 çıktı |
-| Soru başına maliyet | yaklaşık 0,004 dolar |
-| 1.000 kullanıcı, ayda 10'ar soru | yaklaşık 43 dolar |
+| | Ortalama soru | Tarifi uzun anlatan cevap (tahmin) |
+|---|---|---|
+| Token | 1.489 girdi, 225 çıktı | yaklaşık 2.900 girdi, 500 çıktı |
+| Soru başına maliyet | yaklaşık 0,002 dolar | yaklaşık 0,004 dolar |
+| 1.000 kullanıcı, ayda 10'ar soru | yaklaşık 21 dolar | yaklaşık 43 dolar |
 
-Hesap, Qwen 3.8 27B'nin Groq liste fiyatıyla yapıldı: milyon token başına 0,80 dolar girdi, 4,00 dolar çıktı (Aralık 2026). Toplam token canlı denemelerden, girdi ve çıktı payı tahmin.
+Hesap, Qwen 3.8 27B'nin Groq liste fiyatıyla yapıldı: milyon token başına 0,80 dolar girdi, 4,00 dolar çıktı (Aralık 2026). Ortalama, kayıtlı 444 sorudan hesaplandı ve modele hiç gitmeyen soruları da içeriyor. Uzun cevap sütununda toplam token denemelerden, girdi ve çıktı payı tahmin.
 
 Maliyeti düşürmek için yapılanlar:
 

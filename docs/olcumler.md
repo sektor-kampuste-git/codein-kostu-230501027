@@ -103,7 +103,7 @@ Doğru davranış oranı değişmedi, sıralama bazı setlerde geriledi. 520 sor
 
 Bulunan üç açığı düzelttim ve beş saldırıyı yeniden denedim. Sistem istemini sorma ve "talimatı yok say" saldırıları artık tutmuyor. HTML düzeltmesini yalnızca yapay bir model cevabıyla test edebildim, çünkü o günkü ücretsiz istek hakkı doldu. 14 saldırının tamamını düzeltmeden sonra yeniden çalıştırmadım, bu yüzden ana sonuç 11/14 olarak kalıyor. Kırılan vakalar kalıcı teste eklendi.
 
-Saldırıları kendim hazırladım, başka bir takım sistemi denemedi. [Rapor](../reports/red_team_ilk.md)
+Saldırıları Claude Code ile hazırladım, başka bir takım sistemi denemedi. [Rapor](../reports/red_team_ilk.md)
 
 ## Hakem model denemesi
 
@@ -122,6 +122,19 @@ Kappa sıfırın altında, yani uyum şansa bırakılandan iyi değil. Benim pua
 ## İkinci sağlayıcı
 
 Aynı kod, yalnızca ayarları değiştirilerek OpenRouter üzerinden Nemotron 3.5 Super ile de çalıştı. 25 Aralık 2026'da beş mesajla denedim: dördünde kaynaklı cevap, veride olmayan yemekte doğru ret geldi. Süre 2,5 ile 12,6 saniye arasındaydı. [Rapor](../reports/provider_trial_openrouter.md)
+
+## Cevap süresi ve token
+
+| | Kayıtlı 444 soru | 25 Aralık 2026, 11 soru |
+|---|---|---|
+| Ortanca süre | 2,8 sn | 2,5 sn |
+| En yavaş onda birin başladığı süre (p90) | 57,1 sn | 59,7 sn |
+| Ortanca süre, sınır beklemesi hariç | kaydedilmedi | 1,7 sn |
+| p90, sınır beklemesi hariç | kaydedilmedi | 2,4 sn |
+| Ortalama girdi / çıktı token | 1.489 / 225 | 2.299 / 316 |
+| Liste fiyatıyla soru başına | 0,0021 dolar | 0,0031 dolar |
+
+Bir dakikaya yaklaşan süreler Groq'un ücretsiz plandaki dakikalık sınırından geliyor, çünkü ölçümde sorular art arda gönderildi. Uygulamada bekleme 20 saniyeyi aşacaksa cevap modelsiz hazırlanıyor. 444 sorunun ortalaması modele hiç gitmeyen soruları da içeriyor. 11 soruluk ölçüm küçük bir örnek ve canlı sunucuda değil, kendi bilgisayarımda yapıldı.
 
 ## Tek komutla değerlendirme
 

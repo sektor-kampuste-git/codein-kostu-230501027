@@ -31,7 +31,7 @@ Kullanıcı elindekileri yazar, sistem veritabanından uygun tarifleri ve eksik 
 
 ## 5. Maliyet
 
-Ayrıntılı tablo [README](../README.md#maliyet) içinde. Ücretsiz katmanda ödenen tutar 0 dolar. Liste fiyatıyla soru başına yaklaşık 0,004 dolar (tahmin).
+Ayrıntılı tablo [README](../README.md#maliyet) içinde. Ücretsiz katmanda ödenen tutar 0 dolar. Liste fiyatıyla soru başına ortalama 0,002 dolar.
 
 ## 6. Değerlendirme
 
