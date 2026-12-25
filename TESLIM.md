@@ -11,21 +11,21 @@
 - **Ad:** Türkçe tarif asistanı
 - **Tek cümle:** Evde yemek yapanlar için eldeki malzemelere uygun tarif öneren, 3.311 Türkçe tariften kaynak göstererek çalışan bir yapay zekâ uygulaması
 - **Canlı demo:** https://tarif-asistani-w6lw.onrender.com
-- **Demo videosu:** https://www.youtube.com/watch?v=hnqsoFsqvBo (yedek dosya: `docs/video/tarif_asistani_demo.mp4`)
-- **Kullanım senaryosu:** `docs/kullanim_senaryosu.md`
-- **Model kartı:** `docs/model_karti.md`
+- **Demo videosu:** https://www.youtube.com/watch?v=hnqsoFsqvBo (yedek dosya: [`docs/video/tarif_asistani_demo.mp4`](docs/video/tarif_asistani_demo.mp4))
+- **Kullanım senaryosu:** [`docs/kullanim_senaryosu.md`](docs/kullanim_senaryosu.md)
+- **Model kartı:** [`docs/model_karti.md`](docs/model_karti.md)
 
 ## Zorunlu bileşenler ve kanıtları
 
 | Beceri | Kullanıldı mı | Kanıt | Sayı |
 |---|---|---|---|
-| Tipli ve doğrulanmış çıktılar | Evet | `src/recipe_assistant/llm/analysis.py`, `src/recipe_assistant/api/schemas.py` | 4 özel doğrulayıcı, 13 alan kısıtı |
-| Sağlayıcıdan bağımsız istemci ve maliyet | Evet, Groq ve OpenRouter | `src/recipe_assistant/llm/__init__.py`, `reports/provider_trial_openrouter.md` | OpenRouter ile 5/5 mesaj, ortalama 0,002 dolar/soru (liste fiyatıyla) |
-| RAG ve hibrit arama | Evet | `src/recipe_assistant/retrieval/hybrid.py`, `docs/olcumler.md` | nDCG@5 0,544 / 0,620 / 0,635 |
+| Tipli ve doğrulanmış çıktılar | Evet | [`src/recipe_assistant/llm/analysis.py`](src/recipe_assistant/llm/analysis.py), [`src/recipe_assistant/api/schemas.py`](src/recipe_assistant/api/schemas.py) | 4 özel doğrulayıcı, 13 alan kısıtı |
+| Sağlayıcıdan bağımsız istemci ve maliyet | Evet, Groq ve OpenRouter | [`src/recipe_assistant/llm/__init__.py`](src/recipe_assistant/llm/__init__.py), [`reports/provider_trial_openrouter.md`](reports/provider_trial_openrouter.md) | OpenRouter ile 5/5 mesaj, ortalama 0,002 dolar/soru (liste fiyatıyla) |
+| RAG ve hibrit arama | Evet | [`src/recipe_assistant/retrieval/hybrid.py`](src/recipe_assistant/retrieval/hybrid.py), [`docs/olcumler.md`](docs/olcumler.md) | nDCG@5 0,544 / 0,620 / 0,635 |
 | Ajan destekli geliştirme | Evet | README "AI kullanımı", commit geçmişi | 1.105 test |
 | Araç çağıran ajan ya da MCP | Hayır, RAG seçildi | – | – |
-| Eval seti, CI, red team, izler | Evet | `data/eval/`, `scripts/run_evals.py`, `.github/workflows/tests.yml`, `reports/red_team_ilk.md` | 623/658, 14 saldırının 3'ü tuttu |
-| Risk sınıfı, KVKK, insan onayı | Evet | `docs/kullanim_senaryosu.md` bölüm 7 | geri ödeme hesaplanmadı |
+| Eval seti, CI, red team, izler | Evet | [`data/eval/`](data/eval/), [`scripts/run_evals.py`](scripts/run_evals.py), [`.github/workflows/tests.yml`](.github/workflows/tests.yml), [`reports/red_team_ilk.md`](reports/red_team_ilk.md) | 623/658, 14 saldırının 3'ü tuttu |
+| Risk sınıfı, KVKK, insan onayı | Evet | [`docs/kullanim_senaryosu.md`](docs/kullanim_senaryosu.md) bölüm 7 | geri ödeme hesaplanmadı |
 
 ## Değerlendirme sonuçları
 

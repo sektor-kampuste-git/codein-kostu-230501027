@@ -178,6 +178,8 @@ Kısacası asistan ne yapması gerektiğini çoğunlukla doğru anlıyor, ama en
 - Canlı adreste anlam araması kapalı. Doğru davranış oranı aynı kaldı, sıralama bazı soru setlerinde geriledi ([ölçüm](docs/olcumler.md#canlı-adresteki-sürüm-anlam-araması-kapalı)).
 - Gerçek kullanıcılarla denenmedi.
 
+Sonraki adımlar: 5–10 kişiyle deneme, sıralamayı gerçek sorularla iyileştirme, porsiyon ve süre bilgisi olan ikinci bir veri kaynağı.
+
 ## Maliyet
 
 Proje ücretsiz katmanlarla çalışıyor, ödenen tutar 0 dolar. Aşağıdaki tablo aynı kullanım ücretli olsaydı ne tutardı sorusuna cevap veriyor.
