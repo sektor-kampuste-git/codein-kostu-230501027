@@ -1,6 +1,6 @@
 # Kendi sorularını eklemek (v3 şablonu)
 
-`data/eval/queries_v3_ahmet_template.jsonl` dosyasındaki iki örnek satırı kopyalayıp kendi sorularını yaz
+`data/eval/queries_v3_kullanici_template.jsonl` dosyasındaki iki örnek satırı kopyalayıp kendi sorularını yaz
 (her satır bir JSON). Alanlar:
 
 - `id`: `a001`, `a002`, ... (benzersiz)
@@ -13,5 +13,5 @@
 - `acceptable_recipe_ids`: boş bırakılabilir; kural ile veritabanından doldurulur (S1–S3 malzeme kapsamı, S4 kategori,
   S8 başlık). Doldurmak istersen tarif ID'lerini yaz.
 
-Bu sorular benim yazdığım v3'ten bağımsız olduğu için en değerli ölçüm olur. Dosyayı ayrı bir adla
-(`queries_ahmet.jsonl`) kaydedersen ben kabul listelerini doldurup aynı betikle tek seferde ölçerim.
+Dosyayı `data/eval/` altına ayrı bir adla kaydet ve sistemi çalıştırmadan önce SHA-256 özetini al. Kabul listeleri
+dolduktan sonra set bir kez ölçülür.

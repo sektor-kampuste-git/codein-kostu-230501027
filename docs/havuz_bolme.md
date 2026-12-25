@@ -10,7 +10,7 @@ Durum: donduruldu, 2026-12-21. Betik: `scripts/build_pool.py` (birim testi `test
 | Microsoft Copilot | `data/eval/pool_raw/copilot.txt` | 40 | cp01–cp40 | `20586705…8b63` |
 | ChatGPT | `data/eval/pool_raw/chatgpt.txt` | 40 | gp01–gp40 | `cc403c03…5b8e` |
 
-Sorular Ahmet'in yapay zekâ araçlarından topladığı metinlerdir. Metin değiştirilmedi. Tek istisna Copilot'taki
+Soruları yapay zekâ araçlarına ben yazdırdım. Metin değiştirilmedi. Tek istisna Copilot'taki
 aktarım bozulmasıdır ("İstanbul&#39;da" → "İstanbul'da"). Çok turlu sorular " → " işaretinden turlara ayrıldı.
 
 ## Yöntem
@@ -29,9 +29,9 @@ aktarım bozulmasıdır ("İstanbul&#39;da" → "İstanbul'da"). Çok turlu soru
 
 ## Kurallar
 
-- **Geliştirme yarısı (`pool_dev.jsonl`):** etiketlenir, Ahmet onaylar; hatalarına bakılarak düzeltme yapılabilir.
+- **Geliştirme yarısı (`pool_dev.jsonl`):** etiketlenir, etiketleri ben onaylarım; hatalarına bakılarak düzeltme yapılabilir.
   Bu yarıdaki sonuçlar düzeltmelerden sonra **kirli** sayılır.
 - **Test yarısı (`pool_test.jsonl`) KİLİTLİ:** okunmaz, etiketlenmez, sistemle çalıştırılmaz. Sonda etiketleri
   bağımsız olarak hazırlandıktan sonra **bir kez** ölçülür. Projenin son bağımsız sonucu budur.
-- Not: soruları kaydeden oturum ham metinleri kayıt sırasında gördü. Bölme sonrası test yarısına hiçbir işlem
-  yapılmadı. Bölme betiği test içeriğini yazdırmaz.
+- Not: soruları dosyaya kaydeden yapay zekâ asistanı ham metinleri kayıt sırasında gördü. Bölme sonrası, ölçüme
+  kadar test yarısına hiçbir işlem yapılmadı. Bölme betiği test içeriğini yazdırmaz.
