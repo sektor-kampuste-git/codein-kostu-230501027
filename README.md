@@ -1,6 +1,8 @@
 # codein-kostu-230501027
 RAG mimarisi kullanılarak geliştirilen yapay zekâ destekli yemek tarifi asistanı. Kullanıcıların mevcut malzemelerine göre uygun tarifler sunar ve yemek tarifleri hakkında soruları yanıtlar.
 
+[![Testler](https://github.com/sektor-kampuste-git/codein-kostu-230501027/actions/workflows/tests.yml/badge.svg)](https://github.com/sektor-kampuste-git/codein-kostu-230501027/actions/workflows/tests.yml)
+
 **Canlı demo:** [tarif-asistani-w6lw.onrender.com](https://tarif-asistani-w6lw.onrender.com) (15 dakika kullanılmazsa uyuyor, ilk açılış bir dakikayı bulabilir)
 
 **Video:** [YouTube'da izle](https://www.youtube.com/watch?v=hnqsoFsqvBo) (1 dakika 50 saniye, sessiz, yazılı). Yedek dosya: [tarif_asistani_demo.mp4](docs/video/tarif_asistani_demo.mp4)
@@ -124,7 +126,7 @@ $env:PYTHONPATH = "src;scripts"
 .venv\Scripts\python.exe scripts\run_evals.py     # soru setleri, sonuç reports/evals.md
 ```
 
-Veritabanı gerektirmeyen testler ve değerlendirme vakaları her gönderimde GitHub Actions'ta da çalışır. Kurum hesabının ödeme ayarı yüzünden bu repodaki çalışmalar başlamıyor, aynı kod gizli bir kopyada testlerden geçiyor. Her model çağrısının modeli, süresi, token sayısı ve maliyeti iz kaydına yazılır, mesajın metni yazılmaz.
+Testler ve tarif verisi istemeyen değerlendirme vakaları her gönderimde GitHub Actions'ta da çalışır. Tarif verisi repoda olmadığından ona bağlı 14 test orada atlanır. Her model çağrısının modeli, süresi, token sayısı ve maliyeti iz kaydına yazılır, mesajın metni yazılmaz.
 
 ## Klasörler
 
