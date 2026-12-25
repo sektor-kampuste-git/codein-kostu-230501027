@@ -3,7 +3,7 @@ RAG mimarisi kullanılarak geliştirilen yapay zekâ destekli yemek tarifi asist
 
 **Canlı demo:** [tarif-asistani-w6lw.onrender.com](https://tarif-asistani-w6lw.onrender.com) (15 dakika kullanılmazsa uyuyor, ilk açılış bir dakikayı bulabilir)
 
-**Video (2 dakikadan kısa, sessiz, yazılı):** [tarif_asistani_demo.mp4](docs/video/tarif_asistani_demo.mp4)
+**Video:** [YouTube'da izle](https://www.youtube.com/watch?v=hnqsoFsqvBo) (1 dakika 50 saniye, sessiz, yazılı). Yedek dosya: [tarif_asistani_demo.mp4](docs/video/tarif_asistani_demo.mp4)
 
 ## Bu proje ne yapıyor?
 

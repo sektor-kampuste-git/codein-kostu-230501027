@@ -11,7 +11,7 @@
 - **Ad:** Türkçe tarif asistanı
 - **Tek cümle:** Evde yemek yapanlar için eldeki malzemelere uygun tarif öneren, 3.311 Türkçe tariften kaynak göstererek çalışan bir yapay zekâ uygulaması
 - **Canlı demo:** https://tarif-asistani-w6lw.onrender.com
-- **Demo videosu:** `docs/video/tarif_asistani_demo.mp4`
+- **Demo videosu:** https://www.youtube.com/watch?v=hnqsoFsqvBo (yedek dosya: `docs/video/tarif_asistani_demo.mp4`)
 - **Kullanım senaryosu:** `docs/kullanim_senaryosu.md`
 - **Model kartı:** `docs/model_karti.md`
 
