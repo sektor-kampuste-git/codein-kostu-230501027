@@ -1,20 +1,26 @@
-"""FastAPI uygulama fabrikası: uç noktalar, statik sohbet sayfası, genel hata yanıtı. Bileşenler dışarıdan verilir."""
+"""FastAPI uygulama fabrikası: uç noktalar, sohbet sayfası ve statik dosyaları, genel hata yanıtı. Bileşenler dışarıdan verilir."""
 from __future__ import annotations
 
 import logging
+import mimetypes
 from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, HTTPException, Path as PathParam, Request
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from recipe_assistant.api.schemas import (MAX_RECIPE_ID, RECIPE_ID_PATTERN, ChatRequest, ChatResponse,
-                                          HealthResponse, RecipeDetailOut, ResetRequest)
+                                          FilterRemoveRequest, HealthResponse, RecipeDetailOut, ResetRequest)
 from recipe_assistant.api.service import ChatService
 from recipe_assistant.api.sessions import SessionStore
 
 log = logging.getLogger(__name__)
 STATIC = Path(__file__).parent / "static"
+# Windows kayıt defteri .js için text/plain verebilir; tarayıcı o zaman modülü çalıştırmaz. Türler burada sabitlenir.
+for _ext, _type in ((".js", "text/javascript"), (".css", "text/css"), (".webp", "image/webp"), (".woff2", "font/woff2"),
+                    (".glb", "model/gltf-binary"), (".hdr", "application/octet-stream")):
+    mimetypes.add_type(_type, _ext)
 
 
 def create_app(service: ChatService, sessions: SessionStore, health: Callable[[], HealthResponse]) -> FastAPI:
@@ -41,6 +47,17 @@ def create_app(service: ChatService, sessions: SessionStore, health: Callable[[]
             raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
         return detail
 
+    @api.post("/session/filter/remove", response_model=ChatResponse)
+    def post_filter_remove(req: FilterRemoveRequest) -> ChatResponse:
+        """Şeritten malzeme/dışlama çıkarır ve önerileri yeniler: oturum yoksa 404, çip oturumda yoksa 422."""
+        state = sessions.get(req.session_id)
+        if state is None:
+            raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
+        resp = service.remove_filter(req.session_id, state, req.kind, req.label)
+        if resp is None:
+            raise HTTPException(status_code=422, detail="Bu malzeme oturumun şeridinde yok.")
+        return resp
+
     @api.post("/session/reset")
     def post_reset(req: ResetRequest) -> dict[str, str]:
         """Oturumu siler; sonraki mesaj yeni oturum açar."""
@@ -59,4 +76,5 @@ def create_app(service: ChatService, sessions: SessionStore, health: Callable[[]
         return JSONResponse(status_code=500, content={"detail": "Sunucu hatası. Lütfen tekrar deneyin."})
 
     app.include_router(api)
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return app

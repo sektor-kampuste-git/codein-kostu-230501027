@@ -40,6 +40,14 @@ def api_settings() -> dict[str, float]:
             "llm_max_wait_s": float(os.environ.get("API_LLM_MAX_WAIT_S", "20"))}
 
 
+def db_pool_settings() -> tuple[int, int]:
+    """Web API veritabanı bağlantı havuzu boyutu (.env: DB_POOL_MIN, DB_POOL_MAX); 1 <= min <= max olmalı."""
+    lo, hi = int(os.environ.get("DB_POOL_MIN", "1")), int(os.environ.get("DB_POOL_MAX", "4"))
+    if not 1 <= lo <= hi:
+        raise ValueError(f"DB_POOL_MIN ({lo}) ile DB_POOL_MAX ({hi}) için 1 <= min <= max olmalı")
+    return lo, hi
+
+
 def embedding_model() -> str:
     """Kullanılacak embedding modelinin kimliği: EMBEDDING_MODEL ortam değişkeni ya da varsayılan."""
     return os.environ.get("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
@@ -57,6 +65,14 @@ LLM_PROVIDERS = {
 DEFAULT_LLM_PROVIDER = "groq"
 LLM_TIMEOUT_S = 30.0
 LLM_MAX_RETRIES = 4
+# LLM'e giden yapılış metninin karakter sınırı: ilk (anlatılan) tarif ve diğerleri. 1.500 karakterde tariflerin %78'i tam
+# gider. shortcut: Groq ücretsiz plan 8K token/dk ile sınırlı; plan büyürse ikisi eşitlenir.
+LLM_LEAD_STEPS_CHARS = 4000
+LLM_STEPS_CHARS = 1500
+# Bir çağrıda modelin yazabileceği en çok token. Sağlayıcının dakikalık sınırından peşin düşülür: büyüdükçe sonraki
+# soru bekler. Ölçülen en uzun yanıt 748, 25 malzemeli mesajın analizi 379 token; aşan yanıt cümle sonunda biter, aşan analiz kural ayrıştırıcısına düşer.
+LLM_ANSWER_MAX_TOKENS = int(os.environ.get("LLM_ANSWER_MAX_TOKENS", "900"))
+LLM_ANALYSIS_MAX_TOKENS = int(os.environ.get("LLM_ANALYSIS_MAX_TOKENS", "500"))
 
 
 def llm_provider() -> str:

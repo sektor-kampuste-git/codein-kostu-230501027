@@ -18,16 +18,26 @@ class ChatRequest(BaseModel):
 
 
 class RecipeOut(BaseModel):
-    """Yanıttaki kaynak tarif: başlık, eşleşen ve eksik malzemeler (kodla hesaplanır)."""
+    """Yanıttaki kaynak tarif: başlık, eşleşen, eksik ve evde var sayılan malzemeler (kodla hesaplanır)."""
 
     id: str
     title: str
     matched: list[str] = []
     missing: list[str] | None = None
+    assumed: list[str] = []
+    warning: str | None = None  # dışlanan malzeme (acı baharat, alerjen) yapılışta geçiyorsa
+
+
+class FilterChip(BaseModel):
+    """Şeritteki bir dışlama: grup dışlaması (glutensiz, vegan…) tek çip, `items` aramada uygulanan kanonik adlar."""
+
+    label: str
+    items: list[str]
 
 
 class ChatResponse(BaseModel):
-    """Sohbet yanıtı. `notes` kodla eklenen bilgi notlarıdır ('veride yok', 'genel öneri')."""
+    """Sohbet yanıtı. `notes` kodla eklenen bilgi notlarıdır ('veride yok', 'genel öneri'). `have` ve `excluded`
+    oturumun malzeme şeridi: aramada uygulanan süzgecin kendisi."""
 
     session_id: str
     answer: str
@@ -35,6 +45,16 @@ class ChatResponse(BaseModel):
     notes: list[str]
     kind: str
     mode: Literal["llm", "kural"]
+    have: list[str] = []
+    excluded: list[FilterChip] = []
+
+
+class FilterRemoveRequest(BaseModel):
+    """Şeritten çıkarma: `label` oturumdaki bir malzeme ya da dışlama çipinin adı olmalı (sunucuda doğrulanır)."""
+
+    session_id: str = Field(min_length=1, max_length=64)
+    kind: Literal["have", "excluded"]
+    label: str = Field(min_length=1, max_length=80)
 
 
 class ResetRequest(BaseModel):

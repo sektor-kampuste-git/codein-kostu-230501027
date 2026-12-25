@@ -19,6 +19,10 @@ class SessionStore(Protocol):
         """Geçerli oturumu döner; yoksa, süresi dolmuşsa ya da kimlik bilinmiyorsa yenisini oluşturur."""
         ...
 
+    def get(self, session_id: str) -> ConversationState | None:
+        """Geçerli oturumun durumu; yoksa ya da süresi dolmuşsa None (yeni oturum açılmaz)."""
+        ...
+
     def reset(self, session_id: str) -> None:
         """Oturumu siler (yoksa bir şey yapmaz)."""
         ...
@@ -47,6 +51,17 @@ class InMemorySessionStore:
                     self._items.popitem(last=False)
             self._items[session_id] = (state, now)
             return session_id, state
+
+    def get(self, session_id: str) -> ConversationState | None:
+        """Geçerli oturumun durumu (son kullanım zamanı yenilenir); yoksa ya da süresi dolmuşsa None."""
+        now = self._clock()
+        with self._lock:
+            item = self._items.get(session_id)
+            if item is None or now - item[1] > self.ttl_s:
+                return None
+            self._items.move_to_end(session_id)
+            self._items[session_id] = (item[0], now)
+            return item[0]
 
     def reset(self, session_id: str) -> None:
         """Oturumu siler."""

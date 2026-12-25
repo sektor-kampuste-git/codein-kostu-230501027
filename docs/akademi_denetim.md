@@ -1,4 +1,4 @@
-# Akademi kriterleri öz-denetimi (2026-12-08, Faz 3b sonrası)
+# Akademi kriterleri öz-denetimi (ilk denetim 2026-12-08; bütün bölümler 2026-12-24'te teslim öncesi güncellendi)
 
 Durum etiketleri: **uyuyor** / **kısmen** / **eksik**. Ölçümler bu tarihte depo üzerinde çalıştırılan betik ve
 komutlarla yapıldı. Mimari değişiklik gerektiren maddeler düzeltilmedi, yalnızca listelendi.
@@ -8,7 +8,7 @@ komutlarla yapıldı. Mimari değişiklik gerektiren maddeler düzeltilmedi, yal
 - `src/recipe_assistant/` alt paketleri sorumluluğa göre ayrık: `ingest/` (temizleme, ayrıştırma, sözlük eşleme),
   `db/` (bağlantı, yükleme, kapsama, tarif kartları), `embedding/` (Embedder + depolama), `retrieval/` (ayrıştırıcı,
   getiriciler, metrikler), `llm/` (istemci, analiz, yanıt), `assistant.py`, `cli.py`, tek ayar modülü `config.py`.
-- `db/migrations/` (001–007, idempotent), `data/{dictionary,eval}`, `scripts/` (değerlendirme ve rapor betikleri),
+- `db/migrations/` (001–008, idempotent), `data/{dictionary,eval}`, `scripts/` (değerlendirme ve rapor betikleri),
   `tests/`, `reports/`, `docs/`.
 - `data/raw`, `data/processed`, `models/`, `.env` git dışında (`.gitignore`).
 
@@ -27,17 +27,16 @@ v1 test ölçümü birebir). Kalan:
 - Değerlendirme betiklerinde kabul kuralları iki yerde: v1 üreticisinde iç fonksiyonlar, v2/v3'te `Rules` sınıfı.
   v1 seti dondurulmuş sayılmadığı için birleştirilebilir, ama v1 dosyasının birebir aynı üretildiği doğrulanmalı.
 
-## 3. Docstring ve tip ipucu — uyuyor
+## 3. Docstring ve tip ipucu — uyuyor (8 tip ipucu eksik)
 
-`src/` ve `scripts/` altında herkese açık (alt çizgiyle başlamayan) sınıf ve fonksiyonlar: docstring **189/189**,
-tip ipucu (tüm parametreler + dönüş) **153/153** (AST taramasıyla ölçüldü). Bu denetimde tamamlananlar: v2/v3 set
-üreticilerindeki iç `add`, `eval_retrieval` içindeki iç `search`/`bacc` docstring'leri; `eval_embeddings.run_model` ve
-`eval_llm.make_bot` için `psycopg.Connection` tipi (commit f7ad25b). Testler kapsam dışı.
+`src/` ve `scripts/` altında adı alt çizgiyle başlamayan sınıf ve fonksiyonlar (AST taraması, 2026-12-24): docstring
+**363/363**, tip ipucu (tüm parametreler + dönüş) **295/303**. Tip ipucu eksik 8 fonksiyonun biri `src/` içinde (`api/main.py`'de iç
+yardımcı), 7'si değerlendirme betiklerinde. Testler kapsam dışı.
 
 ## 4. Ortam (env) yönetimi — uyuyor
 
-- `.env` yalnızca `config.py` tarafından okunur; `src/` ve `scripts/` içinde başka `os.environ`/`load_dotenv`/`getenv`
-  yok (grep ile doğrulandı). Yollar `config.py`'den gelir; kodda sabit yol/adres yok.
+- `.env` yalnızca `config.py` tarafından okunur; `src/` ve `scripts/` içinde başka `load_dotenv`/`getenv` yok;
+  tek istisna `api/main.py`'deki `API_NO_LLM` bayrağı (gizli bilgi değil, `.env`'de durmaz). Yollar `config.py`'den gelir; kodda sabit yol/adres yok.
 - Veritabanı şifresinin varsayılanı yok, `DbSettings.__repr__` şifreyi göstermez; API anahtarları `config.llm_api_key`
   ile okunur, `ChatAPIClient.__repr__` ve hata mesajları anahtarı içermez (birim testleri bunu doğruluyor).
 - `.env.example` tüm değişkenleri boş/örnek değerle belgeliyor; README'de tablo var.
@@ -65,22 +64,48 @@ tip ipucu (tüm parametreler + dönüş) **153/153** (AST taramasıyla ölçüld
   (RTX 5060 Laptop), 327 test, 20 tarif + 10 sorgu bge-m3 vektörleri eskileriyle kosinüs 1,000, v1 test hibrit nDCG@5
   0,850 / MRR 0,921 (aynı). `pip-audit -r requirements.txt`: 62 paket, **bulgu yok**. Ortamdaki `pip 26.1.2` için
   PYSEC-2026-3721 (düzeltme 26.2) var; pip proje bağımlılığı değil, raporlandı.
+  **Yeniden tarama (2026-12-24):** temiz kurulumdaki bütün paketler tarandı, proje bağımlılıklarında bulgu yok; aynı
+  `pip 26.1.2` kaydı duruyor.
 - Not 2: LLM'e giden içerik kullanıcı sorusu + tarif özetleri. Groq sözleşmesi 4.2: girdi/çıktılar eğitimde ya da ince
   ayarda kullanılamaz; varsayılan saklama yok, inceleme logları en fazla 30 gün (2026-12-08'de kaynaktan okundu, README).
 
 ## 6. Repo yönetimi — uyuyor
 
-- Yerel git, 13 commit, her biri tek konulu ve açıklamalı (Türkçe), commit kimliği noreply e-posta. Uzak bağlantı yok,
-  push yapılmadı.
+- Yerel git, 230'dan fazla commit, her biri tek konulu ve açıklamalı (Türkçe), commit kimliği noreply e-posta. Geliştirme deposunun uzak bağlantısı yok.
 - `.gitattributes`: dondurulmuş değerlendirme setleri LF (SHA-256 kararlı). Dondurulmuş setlerin üreticileri değişse
   de çıktının aynı kaldığı her değişiklikte doğrulanıyor.
-- Eksik: okul reposu henüz yok; gönderilecek dosyalar için öneri `docs/okul_repo_listesi.md`.
+- Okul reposuna yalnızca Ahmet'in açık onayıyla, `docs/okul_repo_listesi.md`'deki listeye göre dosya kopyalanır.
 
 ## 7. README — uyuyor
 
 Amaç, mimari, kurulum, ortam değişkenleri tablosu, çalıştırma (hat, DB, CLI `--no-llm`), yapay zekâ kullanımı ve veri
-gizliliği, ölçüm özeti (v1'in iyimserliği ve v2/v3 sonuçlarıyla), bilinen sınırlamalar, veri kaynağı ve lisans.
+gizliliği, ölçüm özeti (ana sonuç: bağımsız havuz test yarısı; kirli sonuçlar ayrı etiketli), bilinen sınırlamalar, veri kaynağı ve lisans.
 
 ## 8. Test
 
-262 test (birim + veritabanı varsa entegrasyon); ağa çıkmaz (sahte LLM), GPU gerektirmez (sahte embedder).
+1.048 test (2026-12-24; birim + veritabanı varsa entegrasyon); ağa çıkmaz (sahte LLM), GPU gerektirmez (sahte
+embedder). Eşzamanlılık: dört paralel `/api/chat` isteği (LLM'siz) ve gerçek havuzla paralel sorgu testi. Testler
+geliştirme deposundadır, teslim deposuna konmadı.
+
+## 9. Ölçeklenebilirlik — kısmen (2026-12-16)
+
+- Web API veritabanına `psycopg_pool` bağlantı havuzuyla erişir (`src/recipe_assistant/db/pool.py`; boyut
+  `DB_POOL_MIN`/`DB_POOL_MAX`). Önceki tek bağlantı + kilit düzeni kaldırıldı. Yerel ölçümde 6 eşzamanlı istek 0,48 sn,
+  aynı istekler sırayla 1,02 sn sürdü.
+- Paylaşılan bileşenler iş parçacığı güvenli: hız sınırlayıcı ve embedding modeli kilitli; getiriciler durumsuz.
+- Oturumlar bellek içi (`SessionStore` arayüzü; süre sınırı ve en fazla oturum sınırı var). **Eksik:** birden çok süreç
+  ya da sunucu için paylaşılan depo (Redis) yok; arayüz buna hazır, sonraki adım olarak bırakıldı.
+- Dış sınır: Groq ücretsiz planı (8K token/dk, 100 istek/gün); sınır aşılınca tur LLM'siz yanıtlanır.
+
+## 10. Kurulum — uyuyor (2026-12-16)
+
+- `docker compose up -d --build`: `db` (pgvector, kalıcı volume, sağlık kontrolü) + `app` (`Dockerfile`, Python 3.14,
+  torch CPU, sağlık kontrolü). Portlar yalnızca 127.0.0.1; sırlar yalnızca `.env`'den; model dosyaları imaja gömülmez
+  (`./models` bağlanır). GPU gerekmez.
+- Doğrulandı: imaj derlendi (2,2 GB), iki servis `healthy`, kapsayıcıdaki API yüklü veritabanından yanıt verdi. Boş
+  veritabanına ilk kurulum Docker ile 2026-12-22'de uçtan uca çalıştırıldı.
+- Yerel kurulum 2026-12-24'te, yalnızca gönderilecek dosyaların olduğu temiz bir klasörde, ayrı ve boş bir veritabanıyla README
+  komutlarıyla denendi: sanal ortam 9 sn, paketler 233 sn (çoğu önbellekten), veri indirme, hat ve yükleme 16 sn, CPU'da embedding 51 dk, açılış
+  21 sn. Tarif, eşleme, dışlama etiketi ve embedding sayıları geliştirme veritabanıyla aynı; LLM'siz üç soru yanıtlandı. Model
+  indirilmedi, var olan kopya kullanıldı. Düzeltilen README hataları: embedding komutu yazıldığı gibi çalışmıyordu
+  (`PYTHONPATH` ve sanal ortam eksikti), "Veritabanı" bölümündeki `docker compose up -d` uygulama imajını da derliyordu.

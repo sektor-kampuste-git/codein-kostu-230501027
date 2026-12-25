@@ -3,6 +3,8 @@ pydantic==2.14.4
 pytest==9.2.0
 huggingface_hub==2.6.0
 psycopg[binary]==3.3.9
+# Web API veritabanı bağlantı havuzu (psycopg'nin kendi havuz paketi)
+psycopg-pool==3.3.4
 python-dotenv==1.2.4
 # torch GPU (CUDA 13.0, RTX 50 serisi / sm_120): pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.13.0
 torch==2.13.0

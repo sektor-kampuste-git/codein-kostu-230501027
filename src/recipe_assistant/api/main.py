@@ -6,6 +6,7 @@ LLM'siz: aynı komuttan önce $env:API_NO_LLM="1".
 """
 from __future__ import annotations
 
+import atexit
 import logging
 import os
 
@@ -17,28 +18,32 @@ from recipe_assistant.api.schemas import HealthResponse
 from recipe_assistant.api.service import ChatService
 from recipe_assistant.api.sessions import InMemorySessionStore
 from recipe_assistant.assistant import RecipeAssistant, build_hybrid
-from recipe_assistant.db import connect
+from recipe_assistant.db.pool import PooledConnection, make_pool
 from recipe_assistant.db.recipes import RecipeRepository
 from recipe_assistant.ingest.canonical import Dictionary
 from recipe_assistant.llm import make_client
 from recipe_assistant.llm.analysis import LLMAnalyzer, RuleAnalyzer
 from recipe_assistant.llm.answer import GroundedAnswerer
+from recipe_assistant.retrieval import semantic, title
 from recipe_assistant.retrieval.query_parser import QueryParser
 
 log = logging.getLogger(__name__)
 
 
 def build() -> FastAPI:
-    """Uygulamayı kurar. Embedding modeli ve hibrit getirici bir kez yüklenir, iki asistan paylaşır."""
+    """Uygulamayı kurar. Embedding modeli ve hibrit getirici bir kez yüklenir, iki asistan paylaşır. Veritabanı
+    erişimi bağlantı havuzundan (DB_POOL_MIN/DB_POOL_MAX): eşzamanlı istekler paralel işlenir."""
     settings = config.api_settings()
-    conn = connect()
+    pool = make_pool(*config.db_pool_settings(), configure_sql=semantic.SESSION_SQL + title.SESSION_SQL)
+    conn = PooledConnection(pool)
     parser = QueryParser(Dictionary.load())
     hybrid = build_hybrid(conn)
     repo = RecipeRepository(conn)
 
     def assistant(analyzer, llm) -> RecipeAssistant:  # noqa: ANN001
+        """Verilen analizci ve LLM ile, paylaşılan getirici ve depo üzerinde asistan kurar."""
         return RecipeAssistant(analyzer, hybrid, GroundedAnswerer(llm, repo), coverage=hybrid.structured,
-                               titles=hybrid.title, vocabulary=hybrid.keyword)
+                               titles=hybrid.title, vocabulary=hybrid.keyword, relax=parser.relax)
 
     llm = None
     if os.environ.get("API_NO_LLM") != "1":
@@ -47,16 +52,17 @@ def build() -> FastAPI:
         except (RuntimeError, NotImplementedError) as e:
             log.warning("LLM kullanılamıyor, LLM'siz çalışılıyor: %s", e)
     service = ChatService(assistant(LLMAnalyzer(llm, parser), llm) if llm else None,
-                          assistant(RuleAnalyzer(parser), None), details=repo)
+                          assistant(RuleAnalyzer(parser), None), details=repo, groups=parser.exclusion_groups())
 
     def health() -> HealthResponse:
+        """Veritabanı bağlantısını dener; durumu, LLM sağlayıcısını ve modeli döner."""
         try:
-            with connect() as c:
-                c.execute("SELECT 1")
+            conn.execute("SELECT 1")
             db = True
         except Exception:  # noqa: BLE001 — sağlık kontrolü: ayrıntı istemciye dönmez
             db = False
         return HealthResponse(status="ok" if db else "degraded", db=db,
                               llm_provider=config.llm_provider() if llm else None, llm_model=llm.model if llm else None)
 
+    atexit.register(pool.close)  # süreç kapanırken havuz bağlantıları kapatılır
     return create_app(service, InMemorySessionStore(settings["session_ttl_s"], int(settings["max_sessions"])), health)

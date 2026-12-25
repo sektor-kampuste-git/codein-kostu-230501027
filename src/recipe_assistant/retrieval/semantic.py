@@ -21,6 +21,11 @@ LIMIT %(n)s
 """
 
 
+# Filtreli HNSW taramasında sonuç eksik kalmasın diye (pgvector 0.8) yinelemeli tarama açılır. Bağlantı havuzunda
+# her bağlantıya kurulumda da uygulanır (`db.pool.make_pool(configure_sql=...)`).
+SESSION_SQL = ("SET hnsw.iterative_scan = relaxed_order", "SET hnsw.ef_search = 200")
+
+
 class SemanticRetriever:
     """Seçilen temsillerin her birinde en yakın `candidates` tarifi alır; tarif skoru = temsiller arası en yüksek
     cosine. Embedder dışarıdan verilir (bağımlılık enjeksiyonu)."""
@@ -37,9 +42,8 @@ class SemanticRetriever:
         """En yüksek cosine'e göre en iyi `k` tarif (filtreler: base.FILTER_SQL)."""
         vec = to_pgvector(self._embedder.encode_queries([query.text])[0])
         params = {"v": vec, "cats": query.categories, "excl": query.excluded, "n": max(k, self._candidates)}
-        # Filtreli HNSW taramasında sonuç eksik kalmasın diye (pgvector 0.8) yinelemeli tarama açılır.
-        self._conn.execute("SET hnsw.iterative_scan = relaxed_order")
-        self._conn.execute("SET hnsw.ef_search = 200")
+        for stmt in SESSION_SQL:
+            self._conn.execute(stmt)
         best: dict[str, float] = {}
         for q in self._queries:
             for rid, cos in self._conn.execute(q, params).fetchall():

@@ -40,9 +40,11 @@ def fish() -> list[str]:
 def labels(R: Rules, steps: dict[str, str]) -> dict[str, dict]:
     """id -> etiket. Her etikette davranış, kanonikler, hariçler, kural, kapsam dışı türü ve belirsizlik notu var."""
     def T(*words: str) -> list[str]:  # başlığında tüm sözcükler geçen tarifler
+        """Başlığında verilen bütün sözcükler geçen tarif kimlikleri."""
         return [r for r, t in R.titles.items() if all(w in tr_lower(t) for w in words)]
 
     def cat_has(cs: list[str], *canons: str) -> list[str]:
+        """Verilen kategorilerdeki, malzemelerden en az birini içeren tarif kimlikleri."""
         return list(set(R.by_cat(cs)) & set().union(*(set(R.has(c)) for c in canons)))
 
     kek = [r for r in R.by_cat(["Kek-Pasta-Kurabiye"]) if "kek" in tr_lower(R.titles[r])]
@@ -51,6 +53,7 @@ def labels(R: Rules, steps: dict[str, str]) -> dict[str, dict]:
     def add(qid: str, beh: str, ids: list[str] | None = None, rule: str = "", canon: list[str] | None = None,
             excl: list[str] | None = None, scope: str | None = None, ambiguous: str | None = None,
             also: list[str] | None = None) -> None:
+        """Bir sorunun etiketini şemaya göre kaydeder; hariç tutulan malzemeyi içeren tarifler kabul listesine girmez."""
         L[qid] = {"id": qid, "expected_behavior": beh, "accepted_behaviors": [beh, *(also or [])],
                   "expected_canonicals": canon or [],
                   "excluded_canonicals": excl or [], "acceptable_recipe_ids": R.keep(ids or [], excl or []),

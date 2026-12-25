@@ -105,6 +105,9 @@ class Dictionary:
         for key in self._by_len:
             if part.endswith(" " + key) or stripped.endswith(" " + key):
                 return self.lookup[key], "suffix"
+        for key in self._by_len:  # boşluğu yutulmuş ölçü sözcüğü: 'kasegaleta unu' -> galeta unu (uzun, çok sözcüklü ad)
+            if " " in key and len(key) >= 8 and part.endswith(key):
+                return self.lookup[key], "suffix"
         return None, "none"
 
 
@@ -128,3 +131,51 @@ def map_name(name: str, d: Dictionary) -> list[tuple[str | None, str]]:
         if canon is None or canon not in [c for c, _ in out]:
             out.append((canon, how))
     return out or [(None, "none")]
+
+
+# 'Güvenli taraf' (Ahmet kararı, 2026-12-23): şüpheli malzeme dışlama sorusunda elenir. Bu etiketler eşlemeyi
+# (olumlu arama, eksik malzeme, embedding) değiştirmez; yalnızca `recipe_exclusion_tags` üzerinden süzgece girer.
+EXCLUSION_HINTS = [(re.compile(p), set(tags)) for p, tags in [
+    (r"\bsütlü\b", ("süt",)), (r"\bdondurma", ("süt",)), (r"\bmuhallebi", ("süt",)),
+    (r"\bfındık kreması", ("fındık", "süt")), (r"\btahin helvası", ("tahin",)), (r"\blotus kreması", ("bisküvi",)),
+    (r"\bpasta kreması", ("un", "süt")), (r"\b(?:kakaolu kek|rulo pasta|pandispanya)\b", ("un",)),
+    (r"\byulaf\b", ("yulaf ezmesi",))]]
+# adda malzeme sözcüğü geçen başka şeyler ('Hindistan Cevizli', 'Mısır Unlu', 'Süt Mısır', 'Fındık Lahmacun')
+_TAG_FALSE = re.compile(r"\b(?:ciğer baharat|hindistan ceviz|(?:mısır|pirinç|nohut|karabuğday) unl|süt mısır|"
+                        r"süt fasulye|bal kabak|fındık (?:mantar|lahmacun)|mantar kurabiye|limon sıkaca|"
+                        r"yalancı tavuk göğsü)\w*")
+_TAG_SUFFIXES = ("", "li", "lı", "lu", "lü")  # 'Soğanlı', 'Etli'; 'Eti Cin', 'Sütlaç', 'Etsiz' sayılmaz
+
+
+def word_canonicals(text: str, d: Dictionary) -> set[str]:
+    """Metinde sözcük olarak geçen kanonik adlar (eş anlamlar değil): uzun ad önce ve sözcükleri tüketir ('Bal Kabağı'
+    bal değildir), son sözcük '-li' alabilir. Tarif adı ve eşlenemeyen satırlar için dışlama etiketi kaynağı."""
+    toks = re.findall(r"\w+", _TAG_FALSE.sub(" ", tr_lower(text)))
+    used, out = [False] * len(toks), set()
+    for name in sorted(d.parent, key=lambda n: -len(n.split())):
+        nw = name.split()
+        for i in range(len(toks) - len(nw) + 1):
+            j = i + len(nw)
+            if (not any(used[i:j]) and toks[i:j - 1] == nw[:-1]
+                    and toks[j - 1] in {nw[-1] + s for s in _TAG_SUFFIXES}):
+                used[i:j] = [True] * len(nw)
+                out.add(name)
+    return out
+
+
+def exclusion_tags(name: str, d: Dictionary) -> set[str]:
+    """Bir malzeme satırının dışlamada sayılacak kanonikleri: 'X ya da Y'de bütün seçenekler, şüpheli öbekler
+    (`EXCLUSION_HINTS`) ve hiç eşlenemeyen satırda sözcük olarak geçen kanonik adlar ('3 dilim et (…)')."""
+    out = {c for part in split_parts(name) for alt in ALT_RE.split(part) if (c := d.match(alt)[0])}
+    low = normalize(name)
+    for rx, tags in EXCLUSION_HINTS:
+        if rx.search(low):
+            out |= tags
+    if not any(c for c, _ in map_name(name, d)):
+        out |= word_canonicals(low, d)
+    return out
+
+
+def title_tags(title: str, d: Dictionary) -> set[str]:
+    """Tarif adında geçen kanonikler ('Sebzeli Yumurta': listede yumurta satırı yoksa da yumurtalı sayılır)."""
+    return word_canonicals(title, d)

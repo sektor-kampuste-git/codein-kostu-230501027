@@ -3,183 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
 <title>Tarif Asistanı</title>
-<style>
-  /* Tasarım: sade uygulama, iki panel. Nötr zemin, sistem sans (Windows'ta Segoe UI Variable), tek vurgu: nar kırmızısı
-     (Türk mutfağının nar ekşisi/nar tanesi; kiremit/terrakota değil, soğuk ve koyu bir kırmızı). Elinde var = yeşil + ✓,
-     eksik = kehribar + "+" ve "eksik" metni; renk tek başına anlam taşımaz. Koyu tema prefers-color-scheme ile.
-     Dış istek yok. */
-  :root {
-    --bg: #f5f5f3; --surface: #ffffff; --surface-2: #efefec; --border: #dedfdb; --edge: #80848b;
-    --text: #1b1c1e; --text-2: #575b62;
-    --accent: #b0213a; --accent-hover: #951a30; --on-accent: #ffffff; --accent-soft: #fbe9ec;
-    --have: #1d6b3a; --have-bg: #e3f1e7; --miss: #874800; --miss-bg: #fcefdc;
-    --note: #3f4249; --note-bg: #ececea;
-    --scrim: rgba(20, 21, 23, .45);
-    --font: "Segoe UI Variable Text", "Segoe UI Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-display: "Segoe UI Variable Display", "Segoe UI Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
-    --panel-w: 460px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #141517; --surface: #1c1e21; --surface-2: #25282c; --border: #30343a; --edge: #7d838c;
-      --text: #ececea; --text-2: #a7abb2;
-      --accent: #f2667e; --accent-hover: #f7899c; --on-accent: #141517; --accent-soft: #3a1c23;
-      --have: #86d6a0; --have-bg: #18301f; --miss: #f3b76e; --miss-bg: #35260f;
-      --note: #d3d5d9; --note-bg: #25282c;
-      --scrim: rgba(0, 0, 0, .6);
-    }
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--font); }
-  button { font: inherit; color: inherit; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  .app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
-            padding: var(--s3) var(--s5); background: var(--surface); border-bottom: 1px solid var(--border); }
-  .brand { display: flex; align-items: baseline; gap: var(--s3); min-width: 0; }
-  h1 { font: 650 1.25rem/1.2 var(--font-display); margin: 0; letter-spacing: -.01em; }
-  .brand span { color: var(--text-2); font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .btn { min-height: 40px; padding: 0 var(--s4); border-radius: 8px; border: 1px solid var(--edge);
-         background: var(--surface); cursor: pointer; font-weight: 600; }
-  .btn:hover { background: var(--surface-2); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-  .btn:disabled { opacity: .6; cursor: progress; }
-
-  .body { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-  .app.panel-open .body { grid-template-columns: minmax(0, 1fr) var(--panel-w); }
-  .chat { min-height: 0; display: grid; grid-template-rows: 1fr auto; }
-  .scroll { overflow-y: auto; }
-  .column { max-width: 720px; margin: 0 auto; padding: var(--s5); }
-  #log { display: flex; flex-direction: column; gap: var(--s5); }
-
-  /* Boş durum */
-  .empty h2 { font: 650 1.75rem/1.2 var(--font-display); margin: var(--s6) 0 var(--s2); letter-spacing: -.015em; }
-  .empty p { color: var(--text-2); margin: 0 0 var(--s5); max-width: 60ch; }
-  .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
-  .example { text-align: left; padding: var(--s3) var(--s4); min-height: 48px; background: var(--surface);
-             border: 1px solid var(--edge); border-radius: 10px; cursor: pointer; line-height: 1.4; }
-  .example:hover { border-color: var(--accent); }
-
-  /* Mesajlar */
-  .user { align-self: flex-end; max-width: 80%; background: var(--accent-soft); color: var(--text);
-          border-radius: 14px 14px 4px 14px; padding: var(--s2) var(--s4); white-space: pre-wrap; }
-  .badge { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--s2); padding: 2px 10px;
-           border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: .8125rem; }
-  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-2); }
-  .answer { white-space: pre-wrap; max-width: 68ch; }
-
-  .cards { display: grid; gap: var(--s3); margin-top: var(--s4); }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: var(--s4);
-          display: grid; gap: var(--s2); }
-  .card.active { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
-  .card h3 { font: 650 1.0625rem/1.3 var(--font-display); margin: 0; }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .row .label { font-size: .8125rem; color: var(--text-2); min-width: 5.5em; }
-  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: .8125rem; padding: 2px 10px; border-radius: 999px; }
-  .pill .ic { font-weight: 700; }
-  .pill.have { background: var(--have-bg); color: var(--have); }
-  .pill.miss { background: var(--miss-bg); color: var(--miss); }
-  .pill.none { background: var(--surface-2); color: var(--text-2); }
-  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s1); }
-  .src { font-size: .75rem; color: var(--text-2); overflow-wrap: anywhere; }
-  .how-btn { min-height: 36px; padding: 0 var(--s3); border-radius: 8px; border: 1px solid var(--edge);
-             background: transparent; color: var(--text); font-weight: 600; cursor: pointer; white-space: nowrap; }
-  .how-btn:hover { background: var(--surface-2); }
-  .how-btn[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-
-  .note { padding: var(--s2) var(--s3); background: var(--note-bg); color: var(--note); border-radius: 8px;
-          font-size: .875rem; max-width: 68ch; margin-top: var(--s2); }
-  .error { background: var(--accent-soft); color: var(--text); }
-
-  .loading { display: flex; align-items: center; gap: var(--s2); color: var(--text-2); }
-  .dots span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
-               margin-right: 3px; animation: pulse 1.2s infinite ease-in-out; }
-  .dots span:nth-child(2) { animation-delay: .15s; } .dots span:nth-child(3) { animation-delay: .3s; }
-  @keyframes pulse { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
-
-  /* Yazma alanı */
-  .composer { border-top: 1px solid var(--border); background: var(--surface); }
-  .composer .column { padding-top: var(--s3); padding-bottom: var(--s3); }
-  form { display: flex; gap: var(--s2); align-items: flex-end; }
-  .field { flex: 1; display: flex; flex-direction: column; gap: var(--s1); }
-  .field label { font-size: .8125rem; color: var(--text-2); }
-  textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--edge); border-radius: 10px;
-             padding: 10px var(--s3); min-height: 48px; max-height: 160px; resize: vertical; }
-  textarea:focus-visible { outline-offset: 0; border-color: var(--accent); }
-  .composer .btn { min-height: 48px; }
-  .hint { font-size: .75rem; color: var(--text-2); margin-top: var(--s1); }
-
-  /* Tarif paneli (masaüstü: sağ sütun; mobil: alt sayfa) */
-  .panel { display: none; min-height: 0; background: var(--surface); border-left: 1px solid var(--border); }
-  .app.panel-open .panel { display: grid; grid-template-rows: auto 1fr; }
-  .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3);
-                padding: var(--s4) var(--s5); border-bottom: 1px solid var(--border); }
-  .panel-head h2 { font: 650 1.25rem/1.25 var(--font-display); margin: 0; outline: none; }
-  .panel-head .src { margin-top: 2px; }
-  .close { flex: none; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border); background: transparent;
-           cursor: pointer; font-size: 1.25rem; line-height: 1; }
-  .close:hover { background: var(--surface-2); }
-  .panel-body { overflow-y: auto; padding: var(--s4) var(--s5) var(--s6); }
-  .panel-body h3 { font: 650 1rem/1.3 var(--font-display); margin: var(--s5) 0 var(--s2); }
-  .panel-body h3:first-child { margin-top: 0; }
-  .panel-body h4 { font-size: .8125rem; font-weight: 600; color: var(--text-2); margin: var(--s3) 0 var(--s1); }
-  .ings { list-style: none; margin: 0; padding: 0; }
-  .ings li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3);
-             padding: 6px 0; border-bottom: 1px solid var(--border); }
-  .ings li:last-child { border-bottom: 0; }
-  .ings .opt { color: var(--text-2); font-size: .8125rem; }
-  .steps { margin: 0; padding-left: 1.5em; }
-  .steps li { margin-bottom: var(--s2); }
-  .steps li::marker { color: var(--text-2); font-weight: 700; }
-  .cook { margin: var(--s5) 0; padding: var(--s3) var(--s4); background: var(--surface-2); border-radius: 10px; }
-  .cook h3 { margin: 0 0 var(--s2); }
-  .cook ul { margin: 0; padding-left: 1.1em; }
-  .cook p { margin: var(--s2) 0 0; font-size: .875rem; color: var(--text-2); }
-  .status-line { color: var(--text-2); }
-  .scrim { display: none; }
-
-  @media (max-width: 1023px) {
-    .app.panel-open .body { grid-template-columns: minmax(0, 1fr); }
-    .app.panel-open .panel { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; max-height: 86vh;
-                             border-left: 0; border-radius: 16px 16px 0 0; animation: rise .2s ease-out; }
-    .app.panel-open .scrim { display: block; position: fixed; inset: 0; z-index: 10; background: var(--scrim); }
-    .panel-head { padding-top: var(--s5); position: relative; }
-    .panel-head::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
-                          border-radius: 2px; background: var(--border); }
-  }
-  @keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-  @media (max-width: 560px) {
-    .topbar { padding: var(--s2) var(--s4); }
-    .brand span { display: none; }
-    .column { padding: var(--s4); }
-    .empty h2 { font-size: 1.375rem; margin-top: var(--s3); }
-    .examples { grid-template-columns: 1fr; }
-    .user { max-width: 90%; }
-    .card-foot { flex-direction: column; align-items: stretch; }
-    .how-btn { min-height: 44px; }
-    .panel-head, .panel-body { padding-left: var(--s4); padding-right: var(--s4); }
-    .field label, .hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dots span { animation: none; opacity: .7; }
-    .app.panel-open .panel { animation: none; }
-  }
-</style>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="preload" href="/static/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Koyu görünüm yalnızca kullanıcı seçtiyse açılır; çizimden önce uygulanır ki ekran yanıp sönmesin
+  try { if (localStorage.getItem("tarif-gorunum") === "koyu") document.documentElement.classList.add("night"); } catch (e) {}
+</script>
 </head>
 <body>
+<!-- Süs: canlı 3B mutfak (scene/). Sahne açılamazsa (ör. WebGL yok) aşağıdaki resimler gösterilir. -->
+<div id="scene" aria-hidden="true">
+  <canvas id="stage"></canvas>
+  <div class="o spoon"><img src="/static/img/spoon.webp" alt="" loading="lazy"></div>
+  <div class="o pan"><img src="/static/img/pan.webp" alt="" loading="lazy"></div>
+  <div class="o whisk"><img src="/static/img/whisk.webp" alt="" loading="lazy"></div>
+  <div class="o cezve"><img src="/static/img/cezve.webp" alt="" loading="lazy"></div>
+  <div class="o pot"><img src="/static/img/pot.webp" alt="" loading="lazy"></div>
+</div>
+
 <div class="app" id="app">
   <header class="topbar">
     <div class="brand">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 10h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM3 12h2M19 12h2M6 10a6 3.6 0 0 1 12 0M12 6.4V4.6"/></svg></span>
       <h1>Tarif Asistanı</h1>
-      <span>Yanıtlar yalnızca veri setindeki tariflere dayanır.</span>
+      <span class="claim">Yanıtlar yalnızca veri setindeki tariflere dayanır.</span>
     </div>
-    <button type="button" class="btn" id="reset">Yeni sohbet</button>
+    <button type="button" class="btn round" id="motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5v13l10.5-6.5z"/><path class="pause" d="M9 6v12M15 6v12"/></svg></button>
+    <button type="button" class="btn round" id="theme" aria-label="Koyu görünüm" aria-pressed="false" title="Koyu görünüm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg></button>
+    <button type="button" class="btn" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Yeni sohbet</span></button>
   </header>
 
   <div class="body">
@@ -191,15 +43,17 @@
       </main>
       <div class="composer">
         <div class="column">
+          <div class="strip" id="strip" hidden aria-label="Aramada kullanılan malzemeler"></div>
           <form id="form">
             <div class="field">
               <label for="msg">Mesajın</label>
-              <textarea id="msg" maxlength="500" required rows="1"
+              <textarea id="msg" required rows="1" aria-describedby="hint counter"
                         placeholder="Örn. patates, yumurta ve soğan var"></textarea>
             </div>
-            <button class="btn primary" type="submit" id="send">Gönder</button>
+            <button class="btn primary" type="submit" id="send"><span>Gönder</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
           </form>
-          <div class="hint">Enter gönderir, Shift+Enter yeni satır. En fazla 500 karakter.</div>
+          <div class="hint" id="hint">Enter gönderir, Shift+Enter yeni satır. En fazla 500 karakter.</div>
+          <div class="counter" id="counter" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -210,249 +64,24 @@
         <div>
           <h2 id="panel-title" tabindex="-1">Tarif</h2>
           <div class="src" id="panel-src"></div>
+          <div class="tools" id="panel-tools" hidden>
+            <button type="button" class="tool" id="copy">Kopyala</button>
+            <button type="button" class="tool" id="print">Yazdır</button>
+            <span class="tool-status" id="tool-status" role="status"></span>
+          </div>
         </div>
         <button type="button" class="close" id="panel-close" aria-label="Tarif panelini kapat">×</button>
       </div>
-      <div class="panel-body" id="panel-body"></div>
+      <div class="panel-body" id="panel-body" tabindex="0" aria-label="Tarif ayrıntısı"></div>
     </aside>
   </div>
 </div>
 
-<script>
-// Güvenlik: kullanıcı, model ve veritabanı metni yalnızca textContent ile basılır (HTML olarak yorumlanmaz).
-const app = document.getElementById("app"), log = document.getElementById("log"),
-      form = document.getElementById("form"), input = document.getElementById("msg"), send = document.getElementById("send"),
-      panel = document.getElementById("panel"), panelTitle = document.getElementById("panel-title"),
-      panelSrc = document.getElementById("panel-src"), panelBody = document.getElementById("panel-body"),
-      panelClose = document.getElementById("panel-close"), scrim = document.getElementById("scrim");
-const sheetMedia = window.matchMedia("(max-width: 1023px)");
-let sessionId = null, opener = null, activeCard = null, loadToken = 0;
-
-const EXAMPLES = [
-  "Evde patates, yumurta ve soğan var, akşama ne yapabilirim?",
-  "Mercimek çorbası nasıl yapılır?",
-  "Kıymam var ama soğan sevmiyorum, ne önerirsin?",
-  "Misafirler için 3 tatlı önerir misin?",
-];
-
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-// Hap etiketi: renge ek olarak ikon (✓ elinde var, + eksik) ve metin
-function pill(kind, text) {
-  const p = el("span", "pill " + kind);
-  const icon = kind === "have" ? "✓" : kind === "miss" ? "+" : "";
-  if (icon) { const i = el("span", "ic", icon); i.setAttribute("aria-hidden", "true"); p.appendChild(i); }
-  p.appendChild(document.createTextNode(text));
-  return p;
-}
-
-function showEmpty() {
-  const box = el("div", "empty");
-  box.appendChild(el("h2", "", "Bugün ne pişirelim?"));
-  box.appendChild(el("p", "", "Elindeki malzemeleri, merak ettiğin bir yemeği ya da istediğin yemek türünü yaz. " +
-                              "Eksik malzemeleri ve tarifin kaynağını gösteririm; veride olmayanı uydurmam."));
-  const list = el("div", "examples");
-  for (const text of EXAMPLES) {
-    const b = el("button", "example", text);
-    b.type = "button";
-    b.addEventListener("click", () => { input.value = text; input.focus(); });
-    list.appendChild(b);
-  }
-  box.appendChild(list);
-  log.replaceChildren(box);
-}
-
-function clearEmpty() { const e = log.querySelector(".empty"); if (e) e.remove(); }
-function addUser(text) { clearEmpty(); log.appendChild(el("div", "user", text)); }
-
-// --- Tarif paneli: masaüstünde sağ bölge, mobilde modal alt sayfa ---
-function setPanelMode() {
-  if (sheetMedia.matches) { panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); }
-  else { panel.setAttribute("role", "region"); panel.removeAttribute("aria-modal"); }
-}
-
-function renderDetail(d, card) {
-  const have = new Set(card.matched || []), miss = new Set(card.missing || []);
-  panelBody.replaceChildren();
-  panelBody.appendChild(el("h3", "", "Malzemeler"));
-  let group = null, ul = null;
-  for (const i of d.ingredients) {
-    if (!ul || i.group !== group) {
-      group = i.group;
-      if (group) panelBody.appendChild(el("h4", "", group));
-      ul = el("ul", "ings"); panelBody.appendChild(ul);
-    }
-    const li = el("li");
-    const name = el("span", "", i.raw);
-    if (i.optional) name.appendChild(el("span", "opt", " (isteğe bağlı)"));
-    li.appendChild(name);
-    if (i.canonicals.some(c => miss.has(c))) li.appendChild(pill("miss", "eksik"));
-    else if (i.canonicals.some(c => have.has(c))) li.appendChild(pill("have", "elinde var"));
-    ul.appendChild(li);
-  }
-  const cook = el("section", "cook");
-  cook.appendChild(el("h3", "", "Pişirme bilgileri"));
-  if (d.cooking_details.length) {
-    const list = el("ul");
-    for (const c of d.cooking_details) list.appendChild(el("li", "", `${c.text} (${c.step}. adım)`));
-    cook.appendChild(list);
-  } else {
-    cook.appendChild(el("p", "", "Yapılışta derece ya da süre geçmiyor."));
-  }
-  if (d.servings == null || d.total_min == null) cook.appendChild(el("p", "", "Porsiyon ve toplam süre bilgisi kaynakta yok."));
-  panelBody.appendChild(cook);
-  panelBody.appendChild(el("h3", "", "Yapılışı"));
-  const ol = el("ol", "steps");
-  for (const s of d.steps) ol.appendChild(el("li", "", s));
-  panelBody.appendChild(ol);
-}
-
-async function openPanel(card, cardEl, button) {
-  if (opener && opener !== button) opener.setAttribute("aria-expanded", "false");
-  if (activeCard) activeCard.classList.remove("active");
-  opener = button; activeCard = cardEl;
-  button.setAttribute("aria-expanded", "true");
-  cardEl.classList.add("active");
-  panelTitle.textContent = card.title;
-  panelSrc.textContent = "Kaynak: " + card.id;
-  panelBody.replaceChildren(el("p", "status-line", "Tarif yükleniyor…"));
-  panelBody.scrollTop = 0;
-  setPanelMode();
-  app.classList.add("panel-open");
-  panelTitle.focus();
-  const token = ++loadToken;
-  try {
-    const res = await fetch("/api/recipes/" + encodeURIComponent(card.id));
-    if (!res.ok) throw new Error(String(res.status));
-    const d = await res.json();
-    if (token === loadToken) renderDetail(d, card);
-  } catch (e) {
-    if (token === loadToken) panelBody.replaceChildren(el("div", "note error", "Tarif yüklenemedi. \"Nasıl yapılır\" düğmesine tekrar basarak yeniden deneyebilirsin."));
-  }
-}
-
-function closePanel() {
-  if (!app.classList.contains("panel-open")) return;
-  app.classList.remove("panel-open");
-  if (activeCard) activeCard.classList.remove("active");
-  if (opener) { opener.setAttribute("aria-expanded", "false"); if (opener.isConnected) opener.focus(); }
-  activeCard = null;
-}
-
-panelClose.addEventListener("click", closePanel);
-scrim.addEventListener("click", closePanel);
-document.addEventListener("keydown", (ev) => {
-  if (!app.classList.contains("panel-open")) return;
-  if (ev.key === "Escape") { ev.preventDefault(); closePanel(); return; }
-  // alt sayfa açıkken (modal) odak sayfanın içinde döner
-  if (ev.key === "Tab" && sheetMedia.matches) {
-    const items = [panelTitle, panelClose];
-    const i = items.indexOf(document.activeElement);
-    ev.preventDefault();
-    items[(i + (ev.shiftKey ? items.length - 1 : 1)) % items.length].focus();
-  }
-});
-sheetMedia.addEventListener("change", setPanelMode);
-
-// --- Yanıtlar ---
-function addBot(r) {
-  const box = el("article", "bot");
-  box.setAttribute("aria-label", "Asistanın yanıtı");
-  if (r.mode === "kural") box.appendChild(el("span", "badge", "LLM'siz mod"));
-  box.appendChild(el("div", "answer", r.answer));
-  if (r.recipes && r.recipes.length) {
-    const cards = el("div", "cards");
-    for (const c of r.recipes) {
-      const card = el("section", "card");
-      card.appendChild(el("h3", "", c.title));
-      if (c.matched && c.matched.length) {
-        const row = el("div", "row"); row.appendChild(el("span", "label", "Elinde var"));
-        for (const m of c.matched) row.appendChild(pill("have", m));
-        card.appendChild(row);
-      }
-      if (c.missing) {
-        const row = el("div", "row"); row.appendChild(el("span", "label", "Eksik"));
-        if (c.missing.length) for (const m of c.missing) row.appendChild(pill("miss", m));
-        else row.appendChild(pill("none", "yok"));
-        card.appendChild(row);
-      }
-      const foot = el("div", "card-foot");
-      foot.appendChild(el("span", "src", "Kaynak: " + c.id));
-      const how = el("button", "how-btn", "Nasıl yapılır");
-      how.type = "button";
-      how.setAttribute("aria-expanded", "false");
-      how.setAttribute("aria-controls", "panel");
-      how.addEventListener("click", () => openPanel(c, card, how));
-      foot.appendChild(how);
-      card.appendChild(foot);
-      cards.appendChild(card);
-    }
-    box.appendChild(cards);
-  }
-  for (const n of r.notes || []) box.appendChild(el("div", "note", n.replace(/^Not:\s*/, "")));
-  log.appendChild(box);
-  box.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function addLoading() {
-  const l = el("div", "loading");
-  l.setAttribute("role", "status");
-  const d = el("span", "dots"); d.append(el("span"), el("span"), el("span"));
-  l.append(d, el("span", "", "Tariflere bakıyorum…"));
-  log.appendChild(l);
-  l.scrollIntoView({ block: "end" });
-  return l;
-}
-
-function addError(text) { log.appendChild(el("div", "note error", text)); }
-
-form.addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const text = input.value.trim();
-  if (!text) return;
-  addUser(text);
-  input.value = "";
-  send.disabled = true;
-  const loading = addLoading();
-  try {
-    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-                                           body: JSON.stringify({ session_id: sessionId, message: text }) });
-    loading.remove();
-    if (!res.ok) { addError(res.status === 422 ? "Mesaj 1–500 karakter olmalı." : "Yanıt alınamadı. Mesajı tekrar gönder."); return; }
-    const r = await res.json();
-    sessionId = r.session_id;
-    addBot(r);
-  } catch (e) {
-    loading.remove();
-    addError("Sunucuya ulaşılamadı. Sunucunun çalıştığını kontrol edip tekrar gönder.");
-  } finally {
-    send.disabled = false; input.focus();
-  }
-});
-
-input.addEventListener("keydown", (ev) => {
-  if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); }
-});
-
-document.getElementById("reset").addEventListener("click", async () => {
-  if (sessionId) {
-    await fetch("/api/session/reset", { method: "POST", headers: { "Content-Type": "application/json" },
-                                        body: JSON.stringify({ session_id: sessionId }) });
-  }
-  sessionId = null;
-  closePanel();
-  opener = null;
-  showEmpty();
-  input.focus();
-});
-
-setPanelMode();
-showEmpty();
+<script src="/static/chat.js"></script>
+<script type="module">
+  const scene = document.getElementById("scene");
+  try { await (await import("/static/scene/index.js")).start(document.getElementById("stage")); scene.classList.add("live"); }
+  catch (e) { scene.classList.add("flat"); console.warn("3B sahne açılamadı; durağan resimler kullanılıyor.", e); }
 </script>
 </body>
 </html>

@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import psycopg
 
-from recipe_assistant.db.coverage import missing, required_sets
-from recipe_assistant.retrieval.base import Hit
+from recipe_assistant.db.coverage import missing, required_sets, staple_sets
+from recipe_assistant.retrieval.base import TITLE_TYPE_SQL, Hit
 from recipe_assistant.retrieval.query_parser import ParsedQuery
+from recipe_assistant.retrieval.traits import TRAIT_ROWS_SQL
 
 # Herhangi bir satırdaki (staple/isteğe bağlı dahil) kanonik ve üst malzemesi: hariç tutma filtresi için.
 ALL_CANONICALS_SQL = """
@@ -20,7 +21,13 @@ FROM recipe_ingredients ri
 JOIN recipe_ingredient_canonicals l ON l.recipe_ingredient_id = ri.id
 JOIN ingredients i ON i.canonical_ingredient_id = l.canonical_ingredient_id
 LEFT JOIN ingredients p ON p.canonical_ingredient_id = i.parent_id
-"""
+UNION ALL  -- yalnızca dışlamada sayılan etiketler (`recipe_exclusion_tags`)
+SELECT t.recipe_id, i.canonical_name, p.canonical_name
+FROM recipe_exclusion_tags t
+JOIN ingredients i ON i.canonical_ingredient_id = t.canonical_ingredient_id
+LEFT JOIN ingredients p ON p.canonical_ingredient_id = i.parent_id
+UNION ALL  -- metinden hesaplanan özellikler (acı)
+""" + TRAIT_ROWS_SQL
 
 CATEGORY_BONUS = 0.1  # kategori ipucu: malzemeli soruda yumuşak tercih
 
@@ -34,12 +41,12 @@ class StructuredMatcher:
     """
 
     def __init__(self, conn: psycopg.Connection) -> None:
-        self._required = required_sets(conn)
+        self._required, self._staples = required_sets(conn), staple_sets(conn)
         self._all: dict[str, set[str]] = {}
         for rid, name, parent in conn.execute(ALL_CANONICALS_SQL).fetchall():
             self._all.setdefault(rid, set()).update(x for x in (name, parent) if x)
         self._cats: dict[str, set[str]] = {}
-        for rid, cat in conn.execute("SELECT recipe_id, category FROM recipe_categories").fetchall():
+        for rid, cat in conn.execute("SELECT recipe_id, category FROM recipe_categories UNION ALL " + TITLE_TYPE_SQL).fetchall():
             self._cats.setdefault(rid, set()).add(cat)
 
     def search(self, query: ParsedQuery, k: int) -> list[Hit]:
@@ -51,7 +58,7 @@ class StructuredMatcher:
     def hit_for(self, query: ParsedQuery, recipe_id: str) -> Hit | None:
         """Tek tarifin skoru, eksikleri ve kullanılan malzemeleri; eşleşmiyor ya da filtreye takılıyorsa None."""
         req = self._required.get(recipe_id)
-        if not req or set(query.excluded) & self._all.get(recipe_id, set()):
+        if not req or self.contains(recipe_id, query.excluded):
             return None
         have, cats = set(query.ingredients), set(query.categories)
         rcats = self._cats.get(recipe_id, set())
@@ -73,6 +80,19 @@ class StructuredMatcher:
             return None
         miss = missing(req, set(query.ingredients))
         return (len(req) - len(miss)) / len(req), len(req), miss
+
+    def assumed(self, recipe_id: str, known: set[str]) -> list[str]:
+        """Evde var sayıldığı için eksik listesine girmeyen temel malzemeler; `known`: kullanıcının andıkları."""
+        return sorted(self._staples.get(recipe_id, set()) - known)
+
+    def owned(self, recipe_id: str, have: set[str]) -> list[str]:
+        """Kullanıcıda olan malzemeler tarifin kendi adıyla ('mercimek' -> 'kırmızı mercimek'); yazdığı temeller dahil."""
+        req = self._required.get(recipe_id) or {}
+        return sorted({c for c, p in req.items() if c in have or p in have} | (self._staples.get(recipe_id, set()) & have))
+
+    def contains(self, recipe_id: str, canonicals: list[str]) -> bool:
+        """Dışlama süzgecinin koşulu: tarifin herhangi bir satırı ya da etiketi bu malzemelerden birine gidiyor mu."""
+        return bool(set(canonicals) & self._all.get(recipe_id, set()))
 
     def in_categories(self, recipe_id: str, categories: list[str]) -> bool:
         """Tarif istenen kategorilerin tümüne sahip mi."""

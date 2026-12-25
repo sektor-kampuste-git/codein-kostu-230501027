@@ -5,6 +5,8 @@ Eşlenmemiş zorunlu satır '?ham ad' olarak eksik sayılır. Üst malzeme (pare
 """
 import psycopg
 
+from recipe_assistant.retrieval.lexicon import GENERIC_OF
+
 REQUIRED_SQL = """
 SELECT ri.recipe_id, i.canonical_name, p.canonical_name
 FROM recipe_ingredients ri
@@ -18,6 +20,22 @@ WHERE NOT ri.optional
   AND NOT EXISTS (SELECT 1 FROM recipe_ingredient_canonicals l WHERE l.recipe_ingredient_id = ri.id)
 """
 
+STAPLE_SQL = """
+SELECT DISTINCT ri.recipe_id, i.canonical_name
+FROM recipe_ingredients ri
+JOIN recipe_ingredient_canonicals l ON l.recipe_ingredient_id = ri.id
+JOIN ingredients i ON i.canonical_ingredient_id = l.canonical_ingredient_id
+WHERE NOT ri.optional AND i.is_pantry_staple AND NOT i.is_equipment
+"""
+
+
+def staple_sets(conn: psycopg.Connection) -> dict[str, set[str]]:
+    """recipe_id -> zorunlu satırlardaki temel malzemeler (eksik sayılmayanlar)."""
+    out: dict[str, set[str]] = {}
+    for rid, name in conn.execute(STAPLE_SQL).fetchall():
+        out.setdefault(rid, set()).add(name)
+    return out
+
 
 def required_sets(conn: psycopg.Connection) -> dict[str, dict[str, str | None]]:
     """recipe_id -> {zorunlu kanonik: parent}. Yalnızca ipucu adayı olmayan tarifler."""
@@ -27,7 +45,7 @@ def required_sets(conn: psycopg.Connection) -> dict[str, dict[str, str | None]]:
     }
     for rid, name, parent in conn.execute(REQUIRED_SQL).fetchall():
         if rid not in tips:
-            out[rid][name] = parent
+            out[rid][name] = parent or GENERIC_OF.get(name)
     return out
 
 

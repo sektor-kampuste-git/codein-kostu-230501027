@@ -65,16 +65,18 @@ def run_record(bot: RecipeAssistant, rec: dict, llm: LLMClient | None) -> dict:
     before = dict(llm.stats) if llm else {}
     lat = []
     turn = None
+    analyses = []  # LLM analiz çıktıları: sonradan Groq harcamadan yeniden oynatmak için kaydedilir
     for msg in rec["messages"]:
         t0 = time.perf_counter()
         turn = bot.respond(msg, state)
+        analyses.append(getattr(bot.analyzer, "last", None))
         lat.append(time.perf_counter() - t0)
     a = turn.answer
     usage = {k: llm.stats[k] - before.get(k, 0) for k in llm.stats} if llm else {}
     return {"id": rec["id"], "ranked": [h.recipe_id for h in turn.hits], "kind": a.kind, "text": a.text,
             "cited": a.cited_ids, "dropped": a.dropped_citations, "source": turn.source, "intent": turn.intent,
             "have": state.have, "excluded": state.excluded, "latency_s": lat, "usage": usage,
-            "recipe_ids": a.recipe_ids}
+            "recipe_ids": a.recipe_ids, "analysis": analyses if llm else None}
 
 
 def run_all(name: str, bot: RecipeAssistant, recs: list[dict], llm: LLMClient | None) -> list[dict]:
@@ -120,18 +122,26 @@ def policy_ok(row: dict, rec: dict) -> bool:
     return False
 
 
-def load_ahmet() -> tuple[list[dict], str]:
-    """Ahmet'in dondurulmuş sorularını ve onaylı etiketlerini birleştirir; iki SHA-256 de doğrulanır."""
+# set adı -> (soru dosyası, etiket dosyası). pool_test: Ahmet etiketleri onaylayınca (2026-12-21) eklendi; tek ölçüm.
+SETS = {"ahmet": ("queries_ahmet", "queries_ahmet_labels"), "ahmet2": ("queries_ahmet2", "queries_ahmet2_labels"),
+        "pool_dev": ("pool_dev", "pool_dev_labels"), "pool_test": ("pool_test", "pool_test_labels"),
+        "pool_deepseek": ("pool_deepseek", "pool_deepseek_labels")}  # son kontrol seti (2026-12-22)
+
+
+def load_ahmet(name: str = "ahmet") -> tuple[list[dict], str]:
+    """Dondurulmuş soruları ve onaylı etiketleri birleştirir (`name`: SETS anahtarı); iki SHA-256 de doğrulanır.
+    Kategori soruda (Ahmet setleri) ya da etikette (havuz) olabilir."""
     def read(name: str) -> tuple[list[dict], str]:
+        """JSONL dosyasını SHA-256'sını doğrulayarak okur; kayıtları ve özeti döner."""
         data = (EVAL_DIR / f"{name}.jsonl").read_bytes()
         want = (EVAL_DIR / f"{name}.sha256").read_text(encoding="utf-8").split()[0]
         got = hashlib.sha256(data).hexdigest()
         assert got == want, f"{name} değişmiş: {got} != {want}"
         return [json.loads(x) for x in data.decode("utf-8").splitlines() if x.strip()], got
-    qs, sha_q = read("queries_ahmet")
-    labels, sha_l = read("queries_ahmet_labels")
+    qs, sha_q = read(SETS[name][0])
+    labels, sha_l = read(SETS[name][1])
     lab = {x["id"]: x for x in labels}
-    recs = [q | lab[q["id"]] | {"scenario": f"A{q['category_no']:02d}"} for q in qs]
+    recs = [r | {"scenario": f"A{r['category_no']:02d}"} for r in (q | lab[q["id"]] for q in qs)]
     return recs, f"sorular {sha_q}, etiketler {sha_l}"
 
 
@@ -227,6 +237,7 @@ def main() -> None:
     g.add_argument("--tune", metavar="ETIKET", help="ayar bölümü: kural tabanlı tümü + seçili modelle 10 soruluk alt küme")
     g.add_argument("--ahmet", metavar="MODEL", help="Ahmet'in bağımsız seti (tek sefer); 'none' = yalnızca LLM'siz hat")
     ap.add_argument("--tag", default="", help="--ahmet: çalıştırma adı eki (ör. '_fix'; önceki sonuçlar korunur)")
+    ap.add_argument("--set", default="ahmet", choices=list(SETS), help="--ahmet: hangi Ahmet seti")
     ap.add_argument("--only", default="", help="--ahmet: LLM'li hatta yalnızca bu kimlikler (virgülle)")
     args = ap.parse_args()
     recs, sha = load_v3()
@@ -237,15 +248,16 @@ def main() -> None:
         for rid, name, parent in conn.execute(ALL_CANONICALS_SQL).fetchall():
             allcanon.setdefault(rid, set()).update(x for x in (name, parent) if x)
         if args.ahmet:
-            arecs, asha = load_ahmet()
+            arecs, asha = load_ahmet(args.set)
+            pre = args.set
             tag, only = args.tag, {x.strip() for x in args.only.split(",") if x.strip()}
-            runs = {"LLM'siz (kural tabanlı analiz)": (run_all(f"ahmet{tag}_rules", make_bot(conn, parser, None), arecs,
+            runs = {"LLM'siz (kural tabanlı analiz)": (run_all(f"{pre}{tag}_rules", make_bot(conn, parser, None), arecs,
                                                              None), False)}
             if args.ahmet != "none":
                 llm = make_client("groq", args.ahmet)
                 lrecs = [r for r in arecs if r["id"] in only] if only else arecs
                 runs[f"LLM'li ({args.ahmet}{', ' + str(len(lrecs)) + ' soru' if only else ''})"] = (
-                    run_all(f"ahmet{tag}_" + args.ahmet.replace("/", "_"), make_bot(conn, parser, llm), lrecs, llm), True)
+                    run_all(f"{pre}{tag}_" + args.ahmet.replace("/", "_"), make_bot(conn, parser, llm), lrecs, llm), True)
             results = {}
             for name, (rows, llm_) in runs.items():
                 done = {x["id"] for x in rows}
@@ -258,8 +270,8 @@ def main() -> None:
                     m = metrics([x for x in rows if x["id"] in {r["id"] for r in sub}], sub, allcanon, False)
                     per_cat[f"{name[:7]} {cat} ({sub[0]['category']})"] = {
                         k: m[k] for k in ("nDCG@5", "policy", "false_reject", "excl_violation")}
-            (REPORTS_DIR / f"ahmet_eval_table{tag}.md").write_text(
-                f"<!-- eval_llm.py --ahmet {args.ahmet}; {asha} -->\n\n" + "\n".join(table(results)) + "\n\n"
+            (REPORTS_DIR / f"{pre}_eval_table{tag}.md").write_text(
+                f"<!-- eval_llm.py --ahmet {args.ahmet} --set {pre}; {asha} -->\n\n" + "\n".join(table(results)) + "\n\n"
                 + "\n".join(table(per_cat)) + "\n", encoding="utf-8")
         elif args.tune:
             results = {}

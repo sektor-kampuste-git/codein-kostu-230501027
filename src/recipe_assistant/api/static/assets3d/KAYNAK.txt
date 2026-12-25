@@ -1,0 +1,3 @@
+spoon.glb   : Poly Haven "Wooden Spoon", Ronnie Barter, CC0 (renk tonu aydınlatıldı) https://polyhaven.com/a/wooden_spoon
+studio.hdr  : Poly Haven "Studio Small 09", Sergej Majboroda, CC0 (512 piksele küçültüldü) https://polyhaven.com/a/studio_small_09
+pot.glb, pan.glb, cezve.glb, whisk.glb : bu proje için Blender'da modellendi

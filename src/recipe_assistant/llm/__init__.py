@@ -10,12 +10,13 @@ from __future__ import annotations
 import json
 import logging
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
 from collections import deque
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
 from recipe_assistant import config
@@ -41,6 +42,7 @@ class LLMResponse:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     latency_s: float = 0.0
+    truncated: bool = False  # yanıt `max_tokens` sınırında kesildi
 
 
 @runtime_checkable
@@ -63,30 +65,39 @@ class RateLimiter:
                  sleep: Callable[[float], None] = time.sleep) -> None:
         self.rpm, self.tpm, self._clock, self._sleep = rpm, tpm, clock, sleep
         self._events: deque[tuple[float, int]] = deque()
+        self._lock = threading.Lock()  # web API'de eşzamanlı istekler aynı pencereyi paylaşır
 
     def acquire(self, tokens: int, max_wait: float | None = None) -> float:
         """Sınır aşılacaksa pencere boşalana kadar bekler, sonra isteği kaydeder; beklenen süreyi döner.
         `max_wait` verilirse toplam bekleme onu aşacaksa beklemeden `LLMError` fırlatır (web demosu için)."""
         waited = 0.0
         while True:
-            now = self._clock()
-            while self._events and now - self._events[0][0] >= 60:
-                self._events.popleft()
-            over_r = self.rpm and len(self._events) >= self.rpm
-            over_t = self.tpm and self._events and sum(t for _, t in self._events) + tokens > self.tpm
-            if not (over_r or over_t):
-                self._events.append((now, tokens))
+            with self._lock:
+                wait = self._try(tokens)
+            if wait is None:
                 return waited
-            wait = max(0.05, 60 - (now - self._events[0][0]))
             if max_wait is not None and waited + wait > max_wait:
                 raise LLMError(f"hız sınırı beklemesi {max_wait:.0f} sn sınırını aşıyor")
             self._sleep(wait)
             waited += wait
 
+    def _try(self, tokens: int) -> float | None:
+        """Sınır içindeyse isteği kaydeder (None); değilse beklenecek süre. Kilit altında çağrılır."""
+        now = self._clock()
+        while self._events and now - self._events[0][0] >= 60:
+            self._events.popleft()
+        over_r = self.rpm and len(self._events) >= self.rpm
+        over_t = self.tpm and self._events and sum(t for _, t in self._events) + tokens > self.tpm
+        if not (over_r or over_t):
+            self._events.append((now, tokens))
+            return None
+        return max(0.05, 60 - (now - self._events[0][0]))
+
     def settle(self, tokens: int) -> None:
         """Son isteğin tahmini token sayısını gerçek kullanımla değiştirir (tahmin hep üst sınırdır)."""
-        if self._events:
-            self._events[-1] = (self._events[-1][0], tokens)
+        with self._lock:
+            if self._events:
+                self._events[-1] = (self._events[-1][0], tokens)
 
 
 def _urllib_transport(url: str, headers: dict[str, str], body: bytes, timeout: float) -> tuple[int, dict, bytes]:
@@ -161,21 +172,23 @@ class ChatAPIClient:
     def _parse(self, data: bytes, latency: float) -> LLMResponse:
         try:
             d = json.loads(data)
-            text = THINK_RE.sub("", d["choices"][0]["message"].get("content") or "").strip()
+            choice = d["choices"][0]
+            text = THINK_RE.sub("", choice["message"].get("content") or "").strip()
             usage = d.get("usage") or {}
         except (ValueError, KeyError, IndexError, TypeError) as e:
             raise LLMError(f"geçersiz yanıt gövdesi: {e}") from None
-        r = LLMResponse(text, int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0)), latency)
+        r = LLMResponse(text, int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0)), latency,
+                        choice.get("finish_reason") == "length")
         self.stats["prompt_tokens"] += r.prompt_tokens
         self.stats["completion_tokens"] += r.completion_tokens
         return r
 
 
 class FakeLLMClient:
-    """Testler için: sırayla verilen yanıtları döner (str) ya da hatayı fırlatır (Exception); ya da
+    """Testler için: sırayla verilen yanıtları döner (str ya da `LLMResponse`) ya da hatayı fırlatır (Exception); ya da
     `responder(messages, json_mode)` fonksiyonunu çağırır. Çağrılar `calls` içinde tutulur."""
 
-    def __init__(self, replies: Sequence[str | Exception] = (),
+    def __init__(self, replies: Sequence[str | LLMResponse | Exception] = (),
                  responder: Callable[[Sequence[Message], bool], str] | None = None, model: str = "fake") -> None:
         self.model = model
         self._replies = list(replies)
@@ -191,7 +204,7 @@ class FakeLLMClient:
         reply = self._responder(messages, json_mode) if self._responder else self._replies.pop(0)
         if isinstance(reply, Exception):
             raise LLMError(str(reply))
-        return LLMResponse(reply)
+        return reply if isinstance(reply, LLMResponse) else LLMResponse(reply)
 
 
 def make_client(provider: str | None = None, model: str | None = None,

@@ -1,0 +1,14 @@
+.env
+.venv/
+.git/
+.claude/
+models/
+data/raw/
+data/processed/
+reports/
+graphify-out/
+tests/
+docs/
+scripts/
+**/__pycache__/
+.pytest_cache/

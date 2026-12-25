@@ -15,8 +15,6 @@ import time
 from collections.abc import Callable
 from statistics import mean
 
-import psycopg
-
 from recipe_assistant.config import EVAL_DIR, REPORTS_DIR, embedding_model
 from recipe_assistant.db import connect
 from recipe_assistant.db.coverage import missing, required_sets

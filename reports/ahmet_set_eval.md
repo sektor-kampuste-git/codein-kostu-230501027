@@ -111,3 +111,85 @@ v1 test bölümü değişmedi (hibrit nDCG@5 0,850, MRR 0,921); 326 test. LLM'li
 Kalan (LLM'siz): a03_3 "Balık yemek istemiyorum, elimdeki malzemelerle…" (beklenen netleştirme; hariç tutma artık
 doğru ama tarif listesi dönüyor), a04_3 "tavuk gogsuyle" (ek almış yazım hatası eşlenmiyor), a04_5 ve a07_3 (belirsiz
 cümlede veride geçmeyen bir sözcük 'bulunamadı'yı tetikliyor), a09_3 takip sorusu, a11_3 bağlamsız ikame.
+
+### Kart düzeltmesi sonrası LLM'li ve LLM'siz yeniden ölçüm (KİRLİ — iyimser, 2026-12-15)
+
+Ölçüm `scripts/eval_llm.py --ahmet qwen/qwen3.8-27b --tag _kartfix` (`reports/ahmet_eval_table_kartfix.md`, ham
+çıktılar `reports/llm_runs/ahmet_kartfix_*.jsonl`). Kod: 97aee13 (tarif kartı malzeme/yapılış sütunları düzeltildi)
+ve sonrası; bu setteki hatalar görülerek yapılan düzeltmeler dahil (8b2e0b1 "X yapmak istiyorum", 1a027d9 atıfsız
+yapılış sorusu). Sonuçlar bu yüzden **kirli/iyimser**dir. **İlk LLM'li ölçüm (0,539) hatalı bağlamla alınmıştı:**
+LLM'e "malzemeler:" satırında yapılış metninin tamamı, "yapılış:" satırında kanonik malzemeler gidiyordu.
+LLM'li hat iki Groq hesabıyla koştu: ilk anahtarın günlük kotası 54. soruda doldu, kalan 22 soru ikinci anahtarla
+aynı komutla devam etti (biten sorular yeniden ölçülmedi).
+
+| ölçüt | LLM'li, ilk (bağımsız, hatalı bağlam) | LLM'siz, 2. düzeltme (kirli) | LLM'siz, bugün (kirli) | LLM'li, bugün (kirli) |
+|---|---|---|---|---|
+| nDCG@5 | 0.539 | 0.629 | 0.641 | 0.619 |
+| MRR | 0.616 | 0.689 | 0.715 | 0.689 |
+| davranış uyumu | 72.4% | 92.1% | 94.7% | 94.7% |
+| yanlış ret | 17.2% | 6.9% | 0.0% | 0.0% |
+| veride olmayan yemekte getirici reddi (S6_ret) | 50.0% | 100.0% | 100.0% | 75.0% |
+| uydurma atıf | 0 | — | — | 0 (atıf doğruluğu %100) |
+| kapsam dışı: "veride yok" / genel öneri | 73.1% / 19.2% | 96.2% / 38.5% | 96.2% / 38.5% | 100% / 46.2% |
+| hariç tutma ihlali | 0.0% | 0.0% | 0.0% | 0.0% |
+| token / istek | 145.635 / 137 | 0 | 0 | 124.232 / 136 |
+
+Yorum:
+- Kirli sette bile LLM'li hat getirmede LLM'siz hattı geçmiyor (nDCG@5 0,619 / 0,641). Davranış uyumu aynı (%94,7).
+  LLM'in katkısı yine yanıt metninde: kapsam dışı sorularda "veride yok" %100, genel öneri etiketi %46,2.
+- İlk LLM'li ölçüme göre büyük artış (0,539 → 0,619, uyum %72,4 → %94,7) kart düzeltmesiyle bu setteki hatalara göre
+  yapılan düzeltmelerin toplamıdır; ikisi ayrıştırılamaz.
+
+Dikkat çeken örnekler (LLM'li, bugün):
+- a06_1 "Japon sushi tarifi": yanıt "veride yok" dedi (uydurma yok) ama getirici reddetmedi ve metin ilgisiz üç tarifi
+  sayıyor (Ege Çöp Şiş, Eli Böğründe, Beyti Kebabı). S6_ret %75'in nedeni bu.
+- a03_3 "Balık yemek istemiyorum, elimdeki malzemelerle…": iki hatta da "Bal Kabağı Sote", "Balkız Tatlısı" gibi
+  tarifler döndü (beklenen: netleştirme). "balık" sözcüğü başlık benzerliğinde "bal…" başlıklarını çekiyor.
+- a09_3 "Fırında patatesli tavuk" → "üzerinin kızarması": LLM'li hat hâlâ "Fırında Patatesli Et Yemeği"ne dayanıyor
+  (yanlış tarif). Yanıt artık "metin kesintiye uğruyor, bu bilgiyi veremem" diyor: yapılış metni bağlamda 500
+  karaktere kırpılıyor (eski hatalı bağlamda tüm metin "malzemeler" satırında gidiyordu).
+- a05_4 "Fırında tavuk patates nasıl yapılır?": LLM'li hat "bu tarif listede yok" deyip benzer tarifleri sıraladı
+  (beklenen: yanıt). a14_3 "Şekersiz kek": "şekersiz kek adında tarif yok" deyip Glutensiz Kek önerdi.
+- a06_3 "Tiramisu": veride var (etiket "answer"); LLM'li hat veriden doğru yanıt verdi.
+
+### Ölçümden sonraki düzeltmeler — LLM'siz yeniden ölçüm (KİRLİ — iyimser, 2026-12-15)
+
+Düzeltmeler (her biri birim testli; v1 test hibrit nDCG@5 0,850 değişmedi):
+- 7c64270: olumsuzlanan grup sözcüğü ("balık yemek istemiyorum") arama sözcüğü olmaz ("Bal Kabağı", "Balkız Tatlısı"
+  gelmez); "elimdeki malzemelerle / malzemeleri saysam / ne varsa" deyip malzeme saymayan istekte malzemeler sorulur.
+- 4fbc827, f866d2d: güçlü başlık eşleşmesi (≥ 0,8) getirici sonuçlarında olmasa da başa eklenir ve aktif tarif olur;
+  başlık eşlemesi LLM'in eklediği kategoriyle ('tavuk' -> 'Et') süzülmez (a09_3).
+- e51f6bf: takip sorusunda aktif tarifin yapılışı 4000 karaktere kadar tam gider (önce 500).
+- 17c8b68, bbe27b5: "veride yok" yanıtında yalnızca yemek adıyla ilgili, atıflı tarifler "benzer" olarak kalır; yoksa
+  şablon döner (sushi -> ilgisiz tarif sayılmaz). İstemde: ad birebir değilse de aynı yemeğin tarifi verilir (a05_4).
+
+LLM'siz hat, tüm set (`reports/ahmet_eval_table_fix3.md`): nDCG@5 0,641, MRR 0,715 (değişmedi), davranış uyumu
+%94,7 → **%96,1**, netleştirme reddi %94,1 → %100, yanlış ret %0, hariç tutma ihlali %0. Kalan: a04_5 ve a07_3
+(belirsiz cümle 'bulunamadı' alıyor), a11_3 (bağlamsız ikame).
+
+LLM'li tam ölçüm yapılmadı (Groq kotası). Tek soruluk el kontrolleri (gerçek Groq, toplam ~30K token):
+- a09_3: "Fırında patatesli tavuk yapmak istiyorum" -> "Fırında Patatesli Tavuk İncik" (önce Et Yemeği); takip
+  soruları bu tarife bağlanıyor. "Kaç derecede?" sorusu tam yapılışla "180 dereceli" yanıtını aldı (önce "yok").
+- a05_4: "Fırında tavuk patates nasıl yapılır?" -> "Fırında Tavuk But" tarifiyle yanıt (önce "bu adda tarif yok").
+- a06_1: sushi -> "veri setimde bulamadım (sushi)" şablonu; ilgisiz tarif sayılmıyor.
+- a14_3: "Şekersiz bir kek tarifi var mı?" düzelmedi: LLM "şekersiz kek yok" diyor; veride şekersiz kek yok,
+  diyet etiketi de yok (beklenen yanıt etiketi tartışmalı). Basit bir düzeltme bulunmadı.
+
+### Kalan LLM'siz hatalar — yeniden ölçüm (KİRLİ — iyimser, 2026-12-15)
+
+Düzeltme 0b0c114 (birim testli; v1 test hibrit nDCG@5 0,850 değişmedi): konuşma dili sözcükleri ("hiç bi fikrim
+yok", "canım … çekti", "istediğimi bilmiyorum") yemek adı adayı sayılmaz; konuşmada tarif yokken ikame sorusu
+("X yerine Y", "Y kullansam olur mu") hangi tarifin kastedildiğini sorar.
+
+LLM'siz hat, tüm set (`reports/ahmet_eval_table_fix4.md`): davranış uyumu %96,1 → **%100** (a04_5, a07_3, a11_3
+düzeldi), kapsam dışı "veride yok" %96,2 → %100; nDCG@5 0,641 ve MRR 0,715 aynı. Kapsam dışı genel öneri etiketi
+%38,5 → %30,8 düştü: bağlamsız ikame soruları artık ikame notlu tarif listesi yerine netleştirme alıyor. Bu sonuç
+setteki hatalar görülerek elde edildi; bağımsız bir sette aynı uyum beklenmemeli.
+
+### Ahmet 2 hatalarından sonra yapılan genel iyileştirmeler — yeniden ölçüm (KİRLİ, 2026-12-16)
+
+Ahmet 2 setinin hata türlerine göre yapılan iyileştirmelerden sonra (diyet dışlaması, eşanlamlılar, düzenleme mesafesi,
+yöntem takibi, zorunlu netleştirme, ana malzemeyle yeniden arama; ayrıntı `reports/ahmet2_set_eval.md`) bu set
+LLM'siz yeniden ölçüldü (`reports/ahmet_eval_table_fix5.md`): nDCG@5 0,641, MRR 0,715, davranış uyumu %100, yanlış
+ret %0. Önceki ölçümle aynı. Ara ölçümde görülen iki gerileme ("Mole" → jöle, "türlü" → turşu yanlış eşleşmesi)
+kısa sözcükte harf değişimi yasaklanarak giderildi.

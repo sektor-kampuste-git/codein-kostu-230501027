@@ -1,14 +1,16 @@
 # Teslim kriterleri (akademi)
 
-Kaynak: akademinin teslim notu (2026-12-07). Okul reposu `codein-kostu-230501027` yalnızca gerekli kod + README'leri içerir; testler, değerlendirme setleri ve raporlar yerel repoda kalır.
+Kaynak: akademinin teslim notu (2026-12-07). Durum: 2026-12-24. Ayrıntılı öz-denetim: `docs/akademi_denetim.md`.
+Okul reposu `codein-kostu-230501027` kodu, belgeleri ve ölçüm raporlarını içerir; testler, değerlendirme setleri ve veri
+geliştirme deposunda kalır (`docs/okul_repo_listesi.md`).
 
-| Kriter | Durum (Faz 1 sonu) | Yapılacak |
+| kriter | durum | kalan |
 |---|---|---|
-| Uygun klasör yapısı | `src/recipe_assistant/{ingest,db}`, `db/migrations`, `data/{dictionary,eval}`, `scripts`, `tests`, `reports` | Okul reposu için dışa aktarma listesi |
-| Uygun AI kullanımı | Faz 1'de LLM yok (kural tabanlı ayrıştırma, elle etiketli altın küme) | Faz 2+: ücretsiz/yerel model, kaynak atıflı yanıt, uydurmama (S6/S8 testleri) |
-| Ölçeklenebilirlik | Tek transaction'lı idempotent yükleme, indeksler, COPY ile toplu yazma | Retrieval için pgvector indeksleri (Faz 2) |
-| Güvenlik | Şifre `.env`'de (git dışı), port yalnızca 127.0.0.1, parametreli SQL | Bağımlılık taraması; okul reposuna `.env` girmemesi |
-| SOLID | Modüller tek sorumluluklu (ayrıştırma / eşleme / yükleme ayrı); ayarlar tek modülde (`config.py`) | DB erişimini arayüz arkasına alma (Faz 2 retrieval katmanında) |
-| Doğru repo yönetimi | `.gitignore` hazır; yerel git henüz kurulmadı (Ahmet onayı bekleniyor) | Yerel git + anlamlı commit mesajları; okul reposu için dışa aktarma listesi |
-| Docstring ve env yönetimi | ✓ `src/` ve `scripts/` altında tüm modül/sınıf/genel fonksiyonlarda Türkçe docstring ve tip ipucu. ✓ `.env` yalnızca `config.py`'de okunuyor; yollar ve DB adresi kodda sabit değil; şifrenin varsayılanı yok ve `repr`'de görünmüyor | Yeni kodda aynı kurala uyulması |
-| README içeriği | Kurulum, hat, veritabanı, değerlendirme komutları, lisans | Mimari diyagram, Faz 2 kullanım örnekleri |
+| Klasör yapısı | `src/recipe_assistant/{ingest,db,embedding,retrieval,llm,api}`, `db/migrations`, `data/dictionary`, `scripts`, `reports`, `docs` | — |
+| Yapay zekâ kullanımı | LLM yalnızca soruyu normalize eder ve yanıtı yazar; tarif seçimi, eksikler, kaynak ve ret kodda. LLM'siz de çalışır | anlatılan adımların doğruluğu yalnızca küçük örneklemde ölçüldü |
+| Ölçeklenebilirlik | bağlantı havuzu, pgvector HNSW ve tam metin indeksleri, idempotent yükleme, süre/sayı sınırlı oturumlar | birden çok sunucu için paylaşılan oturum deposu (Redis) |
+| Güvenlik | sırlar yalnızca `.env`'de, SQL parametreli, portlar yalnızca 127.0.0.1, gönderilecek dosyalarda gizli bilgi taraması temiz; bağımlılık taraması: proje bağımlılıklarında bulgu yok | — |
+| SOLID | asistan ve getirici yalnızca protokollere bağlı, kompozisyon kökleri ayrı | hibrit güven sinyalleri tek sınıfta |
+| Repo yönetimi | yerel git, tek konulu ve açıklamalı commit'ler; okul reposuna yalnızca Ahmet'in açık onayıyla kopya | — |
+| Docstring ve env yönetimi | docstring 363/363; `.env` yalnızca `config.py`'de okunur, `.env.example` bütün değişkenleri açıklar | — |
+| README | mimari, kurulum (yerel ve Docker), ortam değişkenleri, kullanım, yapay zekâ kullanımı, ölçümler, sınırlamalar, lisans | — |

@@ -1,10 +1,12 @@
 """Anahtar kelime getiricisi: PostgreSQL tam metin araması ('turkish', başlık ağırlıklı; migration 005)."""
 from __future__ import annotations
 
+import re
+
 import psycopg
 
 from recipe_assistant.retrieval.base import FILTER_SQL, Hit
-from recipe_assistant.retrieval.query_parser import ParsedQuery
+from recipe_assistant.retrieval.query_parser import ParsedQuery, edit_distance, fold
 
 # Sorgu sözcükleri VEYA ile bağlanır (doğal dil sorusunda tüm sözcükler başlıkta geçmez); ts_rank_cd başlığı
 # (A) yapılıştan (C) çok ağırlıklandırır. Filtreler: base.FILTER_SQL.
@@ -30,6 +32,7 @@ class KeywordRetriever:
 
     def __init__(self, conn: psycopg.Connection) -> None:
         self._conn = conn
+        self._vocab: set[str] | None = None  # katlanmış başlık/yapılış sözcükleri (yazım toleransı için)
 
     def search(self, query: ParsedQuery, k: int) -> list[Hit]:
         """Tam metin skoruna göre en iyi `k` tarif; anahtar sözcük yoksa boş liste."""
@@ -51,4 +54,18 @@ class KeywordRetriever:
             "AND NOT EXISTS (SELECT 1 FROM recipes r WHERE r.search_tsv @@ plainto_tsquery('turkish', w) "
             "OR r.search_tsv @@ to_tsquery('simple', quote_literal(left(w, %s)) || ':*'))",
             (words, PREFIX)).fetchall()
-        return [w for w, in rows]
+        return [w for w, in rows if not self._near_known(w)]
+
+    def _near_known(self, word: str) -> bool:
+        """Türkçe karaktersiz ('corbasi') ya da tek harf hatalı ('menmen') yazım veride geçen bir başlık/yapılış
+        sözcüğüne denk mi (katlanmış; 6+ harfte ve ilk harf aynıyken düzenleme mesafesi ≤1, sözcük önekleriyle). Sözcük dağarcığı bir
+        kez yüklenir. Kısa sözcükte (< 6) yalnızca katlanmış tam ya da önek eşleşmesi: 'ramen' gibi adların reddi korunur."""
+        if self._vocab is None:
+            rows = self._conn.execute("SELECT title || ' ' || steps_text FROM recipes").fetchall()
+            self._vocab = {fold(w) for (t,) in rows for w in re.findall(r"[^\W\d_]+", t) if len(w) >= 3}
+        f = fold(word)
+        if f in self._vocab or (len(f) >= PREFIX and any(v[:PREFIX] == f[:PREFIX] for v in self._vocab)):
+            return True
+        if len(f) < 6:
+            return False  # kısa sözcükte tek harf başka sözcük olur ('ramen' ~ 'ragmen')
+        return any(v[0] == f[0] and abs(len(v) - len(f)) <= 1 and edit_distance(f, v, 1) <= 1 for v in self._vocab)

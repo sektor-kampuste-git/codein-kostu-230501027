@@ -6,6 +6,8 @@ ve testlerde sahte model kullanımı kodu değiştirmeden yapılır.
 """
 from __future__ import annotations
 
+import threading
+
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol, runtime_checkable
 
@@ -75,6 +77,7 @@ class SentenceTransformerEmbedder:
         self._device = device
         self._batch_size = batch_size
         self._query_prefix, self._doc_prefix = prefixes_for(self._model_id)
+        self._lock = threading.Lock()  # web API'de eşzamanlı istekler: model yükleme ve kodlama sırayla
 
     @property
     def model_id(self) -> str:
@@ -100,9 +103,9 @@ class SentenceTransformerEmbedder:
         return self._model
 
     def _encode(self, texts: list[str]) -> np.ndarray:
-        model = self._get_model()
         if not texts:
             return np.zeros((0, self.dim), dtype=np.float32)
-        vecs = model.encode(texts, batch_size=self._batch_size, normalize_embeddings=True,
-                            convert_to_numpy=True, show_progress_bar=False)
+        with self._lock:
+            vecs = self._get_model().encode(texts, batch_size=self._batch_size, normalize_embeddings=True,
+                                            convert_to_numpy=True, show_progress_bar=False)
         return np.asarray(vecs, dtype=np.float32)

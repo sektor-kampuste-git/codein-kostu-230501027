@@ -4,7 +4,7 @@ Idempotent: her çalıştırmada eşanlamlar ve bağlantılar sözlükten başta
 """
 import psycopg
 
-from recipe_assistant.ingest.canonical import Dictionary, map_name
+from recipe_assistant.ingest.canonical import Dictionary, exclusion_tags, map_name, title_tags
 
 
 def apply_dictionary(conn: psycopg.Connection, d: Dictionary | None = None) -> dict:
@@ -32,16 +32,27 @@ def apply_dictionary(conn: psycopg.Connection, d: Dictionary | None = None) -> d
             [(syn, ids[n]) for syn, n in d.lookup.items()],
         )
 
-        rows = cur.execute("SELECT id, coalesce(name, raw) FROM recipe_ingredients").fetchall()
-        links, first = [], []
-        for rid, name in rows:
+        rows = cur.execute("SELECT id, recipe_id, coalesce(name, raw) FROM recipe_ingredients").fetchall()
+        links, first, linked, tags = [], [], {}, {}
+        for rid, recipe, name in rows:
             matched = [(c, how) for c, how in map_name(name, d) if c]
             links += [(rid, ids[c], how) for c, how in matched]
             first.append((rid, ids[matched[0][0]] if matched else None))
+            linked.setdefault(recipe, set()).update(c for c, _ in matched)
+            for c in exclusion_tags(name, d):
+                tags.setdefault((recipe, c), "line")
+        for recipe, title in cur.execute("SELECT recipe_id, title FROM recipes").fetchall():
+            for c in title_tags(title, d):
+                tags.setdefault((recipe, c), "title")
+        tag_rows = [(r, ids[c], src) for (r, c), src in tags.items() if c not in linked.get(r, set())]
         cur.execute("DELETE FROM recipe_ingredient_canonicals")
         with cur.copy("COPY recipe_ingredient_canonicals (recipe_ingredient_id, canonical_ingredient_id,"
                       " match_method) FROM STDIN") as cp:
             for row in links:
+                cp.write_row(row)
+        cur.execute("DELETE FROM recipe_exclusion_tags")
+        with cur.copy("COPY recipe_exclusion_tags (recipe_id, canonical_ingredient_id, source) FROM STDIN") as cp:
+            for row in tag_rows:
                 cp.write_row(row)
         cur.execute("CREATE TEMP TABLE _first (id bigint, cid integer) ON COMMIT DROP")
         with cur.copy("COPY _first FROM STDIN") as cp:
@@ -52,4 +63,4 @@ def apply_dictionary(conn: psycopg.Connection, d: Dictionary | None = None) -> d
             " WHERE ri.id = f.id AND ri.canonical_ingredient_id IS DISTINCT FROM f.cid"
         )
     mapped = sum(1 for _, c in first if c)
-    return {"canonicals": len(d.parent), "lines": len(rows), "lines_with_canonical": mapped}
+    return {"canonicals": len(d.parent), "lines": len(rows), "lines_with_canonical": mapped, "exclusion_tags": len(tag_rows)}
