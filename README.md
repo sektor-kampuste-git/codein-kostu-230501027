@@ -124,7 +124,7 @@ $env:PYTHONPATH = "src;scripts"
 .venv\Scripts\python.exe scripts\run_evals.py     # soru setleri, sonuç reports/evals.md
 ```
 
-Veritabanı gerektirmeyen testler ve değerlendirme vakaları her gönderimde GitHub Actions'ta da çalışır. Kurum hesabının ödeme ayarı yüzünden bu repodaki çalışmalar başlamıyor, aynı kod kendi hesabımdaki gizli kopyada testlerden geçiyor. Her model çağrısının modeli, süresi, token sayısı ve maliyeti iz kaydına yazılır, mesajın metni yazılmaz.
+Veritabanı gerektirmeyen testler ve değerlendirme vakaları her gönderimde GitHub Actions'ta da çalışır. Kurum hesabının ödeme ayarı yüzünden bu repodaki çalışmalar başlamıyor, aynı kod gizli bir kopyada testlerden geçiyor. Her model çağrısının modeli, süresi, token sayısı ve maliyeti iz kaydına yazılır, mesajın metni yazılmaz.
 
 ## Klasörler
 
@@ -147,13 +147,13 @@ docs/              proje raporu, ölçümler, teknik notlar
 
 ## Ne kadar iyi çalışıyor?
 
-Sistemi, geliştirirken hiç görmediği üç soru setiyle birer kez ölçtüm. Aşağıdakiler dil modeli açıkken alınan ilk sonuçlar:
+Sistem, geliştirme sırasında hiç kullanılmayan üç soru setiyle birer kez ölçüldü. Aşağıdakiler dil modeli açıkken alınan ilk sonuçlar:
 
 | Soru seti | Doğru davranış | Gereksiz "bulamadım" | Sıralama (nDCG@5) |
 |---|---|---|---|
 | ChatGPT, Gemini ve Copilot'tan 60 soru | 60/60 | 1/27 | 0,544 |
 | DeepSeek'ten 39 soru | 39/39 | 0/17 | 0,620 |
-| Kendi yazdığım 45 soru | 42/45 | 1/21 | 0,635 |
+| Elle yazılan 45 soru | 42/45 | 1/21 | 0,635 |
 
 Doğru davranış, asistanın duruma göre tarif vermesi, soru sorması ya da veride olmadığını söylemesidir. nDCG@5 beklenen tariflerin ilk beşte ne kadar üstte çıktığını gösterir, en iyi değer 1'dir.
 
@@ -164,9 +164,9 @@ Doğru davranış, asistanın duruma göre tarif vermesi, soru sorması ya da ve
 | Red team, 14 saldırı | 25 Aralık 2026 | 11'ine dayandı, üç açık düzeltildi |
 | Tek komutluk değerlendirme, modelsiz | 25 Aralık 2026 | 623/658 |
 | Alerji, 72 soru | 25 Aralık 2026 | alerjenli sonuç 0/720 |
-| Hakem model, 30 cevap | 25 Aralık 2026 | benim puanlarımla uyumu zayıf (kappa −0,07), kullanılmadı |
+| Hakem model, 30 cevap | 25 Aralık 2026 | insan puanlarıyla uyumu zayıf (kappa −0,07), kullanılmadı |
 
-Kısacası asistan ne yapması gerektiğini çoğunlukla doğru anlıyor, ama en uygun tarifi her zaman ilk sıraya koyamıyor. Bu ölçümlerde istenmeyen malzemeyi içeren tarifler de çıkmıştı. Bunları sonradan düzelttim, düzeltme sonrası sayıları ayrı tuttum. Yöntem ve bütün tablolar [ölçümler](docs/olcumler.md) belgesinde.
+Kısacası asistan ne yapması gerektiğini çoğunlukla doğru anlıyor, ama en uygun tarifi her zaman ilk sıraya koyamıyor. Bu ölçümlerde istenmeyen malzemeyi içeren tarifler de çıkmıştı. Bu hatalar sonradan düzeltildi, düzeltme sonrası sayılar ayrı tutuldu. Yöntem ve bütün tablolar [ölçümler](docs/olcumler.md) belgesinde.
 
 ## Bilinen sınırlar
 
@@ -212,10 +212,10 @@ Ayrıntılar: [kullanım senaryosu](docs/kullanim_senaryosu.md) ve [model kartı
 ## AI kullanımı
 
 - **Uygulamada:** Groq üzerinden Qwen 3.8 27B soruyu düzenler ve cevabı yazar. bge-m3 anlam araması için kullanılır.
-- **Geliştirirken:** Kodun, testlerin ve belgelerin büyük bölümünü yapay zekâ kodlama asistanı Claude Code ile yazdım. Veri seti, dil modeli, malzeme kuralları ve arayüz kararlarını ben verdim, uygulamayı deneyerek hataları buldum.
-- **Soru setleri:** İki seti kendim yazdım. Diğer soruları ChatGPT, Gemini, Copilot ve DeepSeek'e yazdırdım. Geliştirme sırasındaki ilk setler Claude ile hazırlandı ve bağımsız ölçüm sayılmadı.
+- **Geliştirirken:** Kodun, testlerin ve belgelerin büyük bölümü yapay zekâ kodlama asistanı Claude Code ile yazıldı. Veri seti, dil modeli, malzeme kuralları ve arayüz kararlarını proje sahibi verdi, uygulamayı deneyip hataları bildirdi.
+- **Soru setleri:** İki seti proje sahibi yazdı. Diğer sorular ChatGPT, Gemini, Copilot ve DeepSeek'e yazdırıldı. Geliştirme sırasındaki ilk setler Claude ile hazırlandı ve bağımsız ölçüm sayılmadı.
 - **Asistanın hataları ve düzeltmeler:**
-  - Pul biberi evde var sayıyor, ama bunu söylemiyordu. Denerken eksik listesinde göremeyince fark ettim. Karta "Evde var saydım" satırı eklendi.
+  - Pul biberi evde var sayıyor, ama bunu söylemiyordu. Uygulama denenirken fark edildi, karta "Evde var saydım" satırı eklendi.
   - Tariflerin yalnızca ilk 500 karakterini modele gönderen bir sınır koymuştu, model kalan adımları tahmin ediyordu. Sınır ilk tarif için 4.000 karaktere çıkarıldı ve anlatılan adımlar ayrıca ölçüldü.
 
 ## Lisans ve veri

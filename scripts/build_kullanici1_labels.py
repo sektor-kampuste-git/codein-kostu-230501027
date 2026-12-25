@@ -207,7 +207,7 @@ def write_review(qs: list[dict], L: dict[str, dict], titles: dict[str, str]) -> 
             why = lab["rationale"] + (f" · hariç: {', '.join(lab['excluded_canonicals'])}" if lab["excluded_canonicals"] else "") \
                 + (f" · kapsam dışı: {lab['out_of_scope']}" if lab["out_of_scope"] else "")
             out.append(f"| {r['id']} | {' → '.join(r['messages'])} | {lab['expected_behavior']} | {shown} | {why} |")
-    out += ["", "## Belirsiz kalan etiketler (onayın gerekiyor)", ""]
+    out += ["", "## Belirsiz kalan etiketler (proje sahibinin onayı gerekiyor)", ""]
     out += [f"- **{i}** — {L[i]['ambiguous']}" for i in L if L[i]["ambiguous"]]
     out += ["", "## Kapsam dışı istek türleri (yeni gereksinim adayları — uygulanmadı)", "",
             "- **Kalori / besin değeri** — veride yok; ayrı bir besin veritabanı gerekir.",

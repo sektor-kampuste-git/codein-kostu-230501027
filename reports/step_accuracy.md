@@ -20,7 +20,7 @@ bir yanıtta da karar verilemeyen bir ifade var. Örneklem küçük; aşağıdak
   istekleri de saydı. Sonuçlar 25 değil 23 yanıta aittir.
 - Her iddia bir sınıfa kondu ve dayandığı kaynak cümlesi yazıldı: `reports/step_accuracy_claims.jsonl` (342 iddia).
   Alıntıların kaynakta geçtiğini kod denetler (`scripts/step_accuracy.py --summary`).
-- **Değerlendirmeyi bir yapay zekâ oturumu yaptı; ikinci bir insan değerlendirici yok.** Aynı oturum uygulamanın kodunu da
+- **Değerlendirmeyi yapay zekâ kodlama asistanı yaptı; ikinci bir insan değerlendirici yok.** Aynı asistan uygulamanın kodunu da
   yazdı. Alıntı denetimi alıntının var olduğunu gösterir, sınıfın doğru seçildiğini değil.
 
 ## Yanıt düzeyinde

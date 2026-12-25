@@ -1,6 +1,6 @@
 # Teknik notlar
 
-README'de yer vermediğim ayrıntılar burada: Docker kurulumu, ayarlar, veritabanı, arama puanı, API ve arayüz.
+README'de yer almayan ayrıntılar burada: Docker kurulumu, ayarlar, veritabanı, arama puanı, API ve arayüz.
 
 ## Docker ile kurulum
 
@@ -29,14 +29,20 @@ docker compose up -d --build
 | `POSTGRES_USER`, `POSTGRES_DB` | Kullanıcı ve veritabanı adı | `recipe`, `recipes` |
 | `POSTGRES_PASSWORD` | Şifre, varsayılanı yoktur | zorunlu |
 | `EMBEDDING_MODEL` | Anlam araması modeli | `BAAI/bge-m3` |
-| `LLM_PROVIDER` | `groq` ya da `mistral` (`ollama` için yer ayrıldı, yazılmadı) | `groq` |
-| `GROQ_API_KEY`, `MISTRAL_API_KEY` | Sağlayıcı anahtarı | boş |
+| `DATABASE_URL` | Uzak veritabanı adresi, yazılırsa `POSTGRES_` ayarlarının yerine geçer | boş |
+| `DB_CONNECT_TIMEOUT` | Veritabanına bağlanırken en uzun bekleme (saniye) | `5` |
+| `SEMANTIC_SEARCH` | `off` yazılırsa anlam araması kapanır, bge-m3 yüklenmez | `on` |
+| `LLM_PROVIDER` | `groq`, `openrouter`, `gemini`, `mistral` ya da `ollama`. Denenenler: Groq ve OpenRouter | `groq` |
+| `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY` | Sağlayıcı anahtarı | boş |
+| `LLM_BASE_URL`, `LLM_API_KEY` | OpenAI uyumlu başka bir sağlayıcının adresi ve anahtarı | boş |
 | `LLM_MODEL` | Dil modeli, boşsa sağlayıcının varsayılanı | `qwen/qwen3.8-27b` |
 | `LLM_ANSWER_MAX_TOKENS`, `LLM_ANALYSIS_MAX_TOKENS` | Modelin bir cevapta ve bir soru analizinde yazabileceği en çok token | `900`, `500` |
 | `API_SESSION_TTL_S`, `API_MAX_SESSIONS` | Oturum süresi (saniye) ve en fazla oturum | `1800`, `100` |
 | `API_LLM_MAX_WAIT_S` | Dil modeli için en uzun bekleme, aşılırsa cevap modelsiz verilir | `20` |
 | `DB_POOL_MIN`, `DB_POOL_MAX` | Veritabanı bağlantı havuzu | `1`, `4` |
 | `API_PORT` | Docker'da uygulamanın bilgisayardaki portu | `8000` |
+| `API_RATE_PER_MIN`, `API_CLIENT_IP_HEADER` | IP başına dakikadaki mesaj sınırı (0 kapalı) ve vekil arkasında gerçek IP'yi taşıyan başlık | `0`, boş |
+| `TRACE_LOG`, `TRACE_MESSAGES` | İz kaydı, mesaj metninin ize yazılması | `1`, `0` |
 
 ## Veri hattı
 
@@ -63,7 +69,7 @@ Her aday tarif için şu değerler hesaplanır ve ağırlıklarla toplanır (`co
 | Tarifin malzemelerinin ne kadarı elde var | 0,5 |
 | Anlam benzerliği | 0,5 |
 
-Ağırlıkları tahminle değil, ayrı bir ayar bölümünde 3.072 birleşimi deneyerek seçtim. Tam metin araması denemede puana katkı vermediği için ağırlığı 0 çıktı. Hâlâ aday bulmakta ve veride hiç geçmeyen sözcükleri yakalamakta kullanılıyor.
+Ağırlıklar tahminle değil, ayrı bir ayar bölümünde 3.072 birleşim denenerek seçildi. Tam metin araması denemede puana katkı vermediği için ağırlığı 0 çıktı. Hâlâ aday bulmakta ve veride hiç geçmeyen sözcükleri yakalamakta kullanılıyor.
 
 ## Dil modeli
 
@@ -93,7 +99,7 @@ Web uygulamasını modelsiz açmak için başlatmadan önce `$env:API_NO_LLM = "
 | `POST /api/session/filter/remove` | Bir malzemeyi ya da dışlamayı kaldırıp aramayı yineler |
 | `POST /api/session/reset` | Yeni sohbet başlatır |
 
-Mesaj en fazla 500 karakterdir. Sunucu yalnızca `127.0.0.1` adresini dinler.
+Mesaj en fazla 500 karakterdir. Yerel kurulumda sunucu yalnızca `127.0.0.1` adresini dinler.
 
 ## Sohbette nasıl davranıyor?
 

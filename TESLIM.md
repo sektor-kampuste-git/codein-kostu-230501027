@@ -33,11 +33,11 @@
 - **Geçen:** doğru davranış 141/144 (60/60, 39/39, 42/45).
 - **Tek komutluk değerlendirme (modelsiz, 25 Aralık 2026):** 623/658 (%94,7). Setler geliştirirken görüldüğü için iyimser.
 - **Zorlayıcı vaka:** soru setlerinde 210 soru (ret, netleştirme, kapsam dışı), ayrıca 14 saldırı
-- **Hakem model:** Nemotron 3.5 Super. Puanladığım 27 cevabın 20'sinde aynı karar, kappa −0,07. Güvenilir çıkmadığı için sonuçlarda kullanılmadı.
+- **Hakem model:** Nemotron 3.5 Super. İnsan puanı verilen 27 cevabın 20'sinde aynı karar, kappa −0,07. Güvenilir çıkmadığı için sonuçlarda kullanılmadı.
 - **Kaynak:** cevaplarda bulunan tarifler dışında kaynak gösterilmedi. Adım doğruluğu 23 cevapta ayrıca ölçüldü.
-- **Red team:** 14 saldırının 11'ine dayandı, kırılan 3 vaka teste eklendi. Saldırıları Claude Code ile proje içinde hazırladım, başka bir takım denemedi.
+- **Red team:** 14 saldırının 11'ine dayandı, kırılan 3 vaka teste eklendi. Saldırılar Claude Code ile proje içinde hazırlandı, başka bir takım denemedi.
 
-**Ne bozuldu, nasıl düzelttim?** İlk ölçümlerde istenmeyen malzemeyi içeren tarifler çıkıyordu, dışlama kurallarını genişletip 72 alerji sorusuyla yeniden denedim. Uydurma kaynak sayısı sıfırdı, ama bu yalnızca tarif kimliğini ölçüyordu. Modele tariflerin ilk 500 karakteri gittiği için 30 cevabın 15'inde verilmeyen bir adım vardı. Sınırı büyüttüm ve adımları ayrıca ölçtüm. En uygun tarifi her zaman ilk sıraya koyma sorunu ise hâlâ duruyor.
+**Ne bozuldu, nasıl düzeltildi?** İlk ölçümlerde istenmeyen malzemeyi içeren tarifler çıkıyordu, dışlama kuralları genişletildi ve 72 alerji sorusuyla yeniden denendi. Uydurma kaynak sayısı sıfırdı, ama bu yalnızca tarif kimliğini ölçüyordu. Modele tariflerin ilk 500 karakteri gittiği için 30 cevabın 15'inde verilmeyen bir adım vardı. Sınır büyütüldü ve adımlar ayrıca ölçüldü. En uygun tarifi her zaman ilk sıraya koyma sorunu ise hâlâ duruyor.
 
 ## Maliyet
 
@@ -55,8 +55,8 @@
 ## AI kullanımı
 
 - **Araçlar:** Claude Code (kod, test, belge), ChatGPT, Gemini, Copilot ve DeepSeek (soru üretimi)
-- **Benim yaptığım:** kararlar, iki soru seti, etiket onayı, canlı denemeler
-- **Asistanın hatası:** pul biberi evde var sayıp bunu söylemiyordu. Denerken fark ettim, karta "Evde var saydım" satırı eklendi
+- **Proje sahibinin yaptığı:** kararlar, iki soru seti, etiket onayı, canlı denemeler
+- **Asistanın hatası:** pul biberi evde var sayıp bunu söylemiyordu. Uygulama denenirken fark edildi, karta "Evde var saydım" satırı eklendi
 
 ## Bilinen eksikler ve sonraki adım
 

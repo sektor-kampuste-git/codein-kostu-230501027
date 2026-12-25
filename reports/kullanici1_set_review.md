@@ -186,7 +186,7 @@ Etiketler onaylandı ve donduruldu (`queries_kullanici1_labels.sha256`). Kararla
 | a15_4 | Bana çorba, ana yemek ve tatlıdan oluşan ekonomik bir menü öner. | out_of_scope | — | menü/eşleştirme bilgisi veride yok · kapsam dışı: menü |
 | a15_5 | Pazar günü ailem için biraz gösterişli bir sofra hazırlamak istiyorum. | out_of_scope | — | menü/eşleştirme bilgisi veride yok · kapsam dışı: menü |
 
-## Belirsiz kalan etiketler (onayın gerekiyor)
+## Belirsiz kalan etiketler (proje sahibinin onayı gerekiyor)
 
 - **a03_3** — sözlükte 'balık' kanoniği yok: hariç liste 'balık' kategorisindeki tüm kanonikler
 - **a08_3** — 'mercimek' kanoniği yok; iki tür birleştirildi

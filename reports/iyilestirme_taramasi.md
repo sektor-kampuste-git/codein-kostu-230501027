@@ -1,7 +1,7 @@
 # İyileştirme taraması (2026-12-24)
 
 Kod: 13b2842. Yapılan: 10 canlı sohbet (23 mesaj, 43 Groq isteği), LLM'siz modda 15 sohbet, üç ekran genişliğinde arayüz
-denemesi, veritabanında alerji sorguları, kaynak kodda boyut/docstring/tip taraması. Yanıtları bir yapay zekâ oturumu okudu.
+denemesi, veritabanında alerji sorguları, kaynak kodda boyut/docstring/tip taraması. Yanıtları yapay zekâ kodlama asistanı okudu.
 **Durum:** 1–5 düzeltildi (proje kararı, 2026-12-24; c452177, d0affe8, faceaac, 9c172de, 366584b). 6, 7 ve 8 bilinen eksik olarak duruyor.
 Aşağıdaki metin taramanın yapıldığı andaki durumu anlatır.
 

@@ -6,7 +6,7 @@ Model seçimi yalnızca ayar bölümünden 10 soruda yapıldı (`reports/llm_mod
 modelle **bir kez** ölçüldü. Her iki hat da aynı hibrit getiriciyi (bge-m3, v1 ayar bölümünde seçilmiş ağırlık/eşik)
 kullanır; fark yalnızca soru analizidir (LLM normalizasyonu ↔ kural tabanlı ayrıştırıcı) ve yanıt metnidir.
 
-**Bağımsızlık uyarısı:** v3'ü, sistemi geliştiren bu oturum yazdı. Faz 3 kodundan önce donduruldu, ama yazarı aynı:
+**Bağımsızlık uyarısı:** v3 sorularını, kodu da yazan yapay zekâ kodlama asistanı hazırladı. Set, dil modeli kodundan önce donduruldu, ama yazarı aynı:
 tam bağımsız sayılmaz. Bağımsız ölçüm için `data/eval/queries_v3_kullanici_template.jsonl` + `docs/v3_kullanici_sablon.md`.
 
 ## Sonuçlar (v3 test, 32 soru)
@@ -71,12 +71,12 @@ tam bağımsız sayılmaz. Bağımsız ölçüm için `data/eval/queries_v3_kull
 
 `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b` karşılaştırıldı (ayrıntı ve tüm yanıtlar:
 `reports/llm_model_selection.md`). JSON geçerliliği (analizin kural tabanlıya düşmeme oranı): qwen %100, gpt-oss-20b
-%90, gpt-oss-120b %60. Medyan tur süresi: gpt-oss-20b 1,3 sn, diğerleri ~2,5 sn. Türkçe kaliteyi yanıtları okuyarak
-ben değerlendirdim: gpt-oss-20b maddeli ve yer yer tuhaf ikameler öneriyor ("soğan yerine biberiye"); gpt-oss-120b ve
+%90, gpt-oss-120b %60. Medyan tur süresi: gpt-oss-20b 1,3 sn, diğerleri ~2,5 sn. Türkçe kaliteyi yapay zekâ
+kodlama asistanı yanıtları okuyarak değerlendirdi: gpt-oss-20b maddeli ve yer yer tuhaf ikameler öneriyor ("soğan yerine biberiye"); gpt-oss-120b ve
 qwen akıcı. Seçim **qwen/qwen3.8-27b**. Risk: Groq'ta "preview" model; kaldırılırsa `LLM_MODEL=openai/gpt-oss-120b`.
 
 **Öz-değerlendirme yanlılığı:** Değerlendirmede LLM hakem kullanılmadı. Atıf, uydurma, ret ve getirme ölçütlerini kod
-hesaplıyor. Türkçe kalite yargısı benim (geliştiren oturum) elle incelemem; bu öznel ve geliştirici yanlılığı taşıyor.
+hesaplıyor. Türkçe kaliteyi yapay zekâ kodlama asistanı okuyarak değerlendirdi; bu öznel ve geliştirici yanlılığı taşıyor.
 Ragas kurulmadı: `pip install --dry-run ragas` 56 yeni paket getiriyor, aralarında 7 LangChain paketi ve `openai` var;
 ana bağımlılıklara eklememe kararı gereği kurulmadı ve yerine yukarıdaki kod tabanlı denetimler kullanıldı.
 

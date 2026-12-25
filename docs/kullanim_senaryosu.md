@@ -6,7 +6,7 @@
 - **Bugün nasıl çözülüyor?** Tarif sitelerinde yemek adıyla arama yapılıyor. Elde olan malzemeye göre aramak zor, eksik malzemeyi kişi kendisi buluyor.
 - **Genel sohbet robotu neden yetmiyor?** Tarif yazabiliyor, ama tarifin kaynağını göstermiyor.
 
-Bu sürenin kaç dakika olduğunu kullanıcılarla ölçmedim. Aşağıdaki maliyet hesabında zaman kazancı bu yüzden yok.
+Bunun kaç dakika sürdüğü kullanıcılarla ölçülmedi. Aşağıdaki maliyet hesabında zaman kazancı bu yüzden yok.
 
 ## 2. Çözüm
 
@@ -37,7 +37,7 @@ Ayrıntılı tablo [README](../README.md#maliyet) içinde. Ücretsiz katmanda ö
 
 - Birbirinden bağımsız üç sette 144 soru, ilk sonuçlar tek ölçümle alındı ([ölçümler](olcumler.md)).
 - **Kabul eşiği:** doğru davranış en az %90, uydurma kaynak 0, alerji denemesinde alerjenli sonuç 0.
-- Bu eşikleri ilk ölçümlerden sonra yazdım, ölçümden önce konmuş hedefler değiller.
+- Bu eşikler ilk ölçümlerden sonra yazıldı, ölçümden önce konmuş hedefler değil.
 
 ## 7. Risk, yönetişim ve hukuk
 
