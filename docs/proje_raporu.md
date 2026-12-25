@@ -66,7 +66,7 @@ Bu ölçümlerin ilk hâlinde istenmeyen malzeme içeren sonuçlar da vardı ve 
 - Kullanıcı metni sayfaya HTML olarak eklenmiyor.
 - Bağımlılıklar `pip-audit` ile tarandı, projenin paketlerinde bilinen açık bulunmadı (24 Aralık 2026).
 - Arama, dil modeli ve oturum deposu arayüzlerin arkasında, ayrı ayrı değiştirilebiliyor.
-- Dışarıya açık bütün sınıf ve fonksiyonlarda docstring var. 1.104 test geçiyor. 25 Aralık 2026'daki GitHub Actions çalışmasında (gizli kopya) 1.090 test geçti, tarif verisi isteyen 14 test atlandı.
+- Dışarıya açık bütün sınıf ve fonksiyonlarda docstring var. 1.105 test geçiyor. 25 Aralık 2026'daki GitHub Actions çalışmasında (gizli kopya) 1.090 test geçti, tarif verisi isteyen 14 test atlandı.
 
 ## Eksikler ve sonraki adımlar
 

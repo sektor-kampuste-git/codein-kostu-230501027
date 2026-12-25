@@ -22,7 +22,7 @@
 | Tipli ve doğrulanmış çıktılar | Evet | `src/recipe_assistant/llm/analysis.py`, `src/recipe_assistant/api/schemas.py` | 4 özel doğrulayıcı, 13 alan kısıtı |
 | Sağlayıcıdan bağımsız istemci ve maliyet | Evet, Groq ve OpenRouter | `src/recipe_assistant/llm/__init__.py`, `reports/provider_trial_openrouter.md` | OpenRouter ile 5/5 mesaj, ortalama 0,002 dolar/soru (liste fiyatıyla) |
 | RAG ve hibrit arama | Evet | `src/recipe_assistant/retrieval/hybrid.py`, `docs/olcumler.md` | nDCG@5 0,544 / 0,620 / 0,635 |
-| Ajan destekli geliştirme | Evet | README "AI kullanımı", commit geçmişi | 1.104 test |
+| Ajan destekli geliştirme | Evet | README "AI kullanımı", commit geçmişi | 1.105 test |
 | Araç çağıran ajan ya da MCP | Hayır, RAG seçildi | – | – |
 | Eval seti, CI, red team, izler | Evet | `data/eval/`, `scripts/run_evals.py`, `.github/workflows/tests.yml`, `reports/red_team_ilk.md` | 623/658, 14 saldırının 3'ü tuttu |
 | Risk sınıfı, KVKK, insan onayı | Evet | `docs/kullanim_senaryosu.md` bölüm 7 | geri ödeme hesaplanmadı |

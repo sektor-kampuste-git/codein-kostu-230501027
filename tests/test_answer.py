@@ -128,6 +128,15 @@ def test_near_miss_citation_is_repaired_not_dropped():
     assert "[havuclu-taze-fasulye-0b4f6052]" in text and "[uydurma-tarif-1]" not in text
 
 
+def test_wrong_bracket_citation_is_repaired():
+    rid = "karniyarik-e5a406a4"
+    for raw in (f"[{rid})", f"({rid}]", f"({rid})"):
+        text, cited, dropped = GroundedAnswerer.check_citations(f"Patlıcanları kızartın {raw}. Fırında (200 derece) pişirin.", {rid})
+        assert text == f"Patlıcanları kızartın [{rid}]. Fırında (200 derece) pişirin." and cited == [rid] and not dropped
+    text, cited, dropped = GroundedAnswerer.check_citations("Şunu deneyin [uydurma-tarif-0b4f6052).", {rid})
+    assert "uydurma" not in text and not cited and dropped == ["uydurma-tarif-0b4f6052"]
+
+
 def test_followup_missing_comes_from_injected_coverage():
     class Coverage:
         def search(self, q, k):

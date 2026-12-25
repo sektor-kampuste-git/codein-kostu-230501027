@@ -87,6 +87,7 @@ META_RE = re.compile(r"kaç kişi|kişilik|porsiyon|ne kadar sür|kaç dakika|da
 SCALE_RE = re.compile(r"\b(?:\d+|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|tek) kişi\w*"
                       r"|(?:ölçü|miktar)\w* (?:\w+ )?(?:katı|yarı|ayarla|çevir|uyarla)|iki katı", re.IGNORECASE)
 CITE_RE = re.compile(r"\[([a-z0-9][a-z0-9-]{2,})\]")
+BAD_BRACKET_RE = re.compile(r"[\[(]([a-z0-9][a-z0-9-]*-[0-9a-f]{8})[\])}]")  # yanlış parantezli atıf: '[karniyarik-e5a406a4)'
 
 CUT_MARK = "[metin burada kesildi]"
 CUT_NOTE = "Not: {title} tarifinin yapılışı uzun olduğu için yalnızca baş kısmı kullanıldı; tamamı \"Nasıl yapılır\" bölümünde."
@@ -333,8 +334,9 @@ class GroundedAnswerer:
 
     @staticmethod
     def check_citations(text: str, allowed: set[str]) -> tuple[str, list[str], list[str]]:
-        """Dönen sette olmayan `[id]` atıflarını çıkarır (loglar); sette çok benzeri olan (harf hatası) düzeltilir.
-        (metin, geçerli atıflar, çıkarılanlar)"""
+        """Dönen sette olmayan `[id]` atıflarını çıkarır (loglar); sette çok benzeri olan (harf hatası) ve parantezi yanlış
+        yazılan düzeltilir. (metin, geçerli atıflar, çıkarılanlar)"""
+        text = BAD_BRACKET_RE.sub(r"[\1]", text)
         cited, dropped = [], []
         for cid in CITE_RE.findall(text):
             near = difflib.get_close_matches(cid, sorted(allowed), n=1, cutoff=0.9) if cid not in allowed else []
